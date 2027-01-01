@@ -455,13 +455,13 @@
         date: 'Ahad, 17 Januari 2027',
         time: "Ba'da Isya (19.45 WIB)",
         ustadz: 'Ustadz H. Ahmad Fauzi, Lc.',
-        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur'an"'
+        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur\'an"'
       },
       ramadhan: {
         enabled: true,
         night: 'Malam ke-1 Ramadhan 1448 H',
         imam: 'Ustadz M. Yusuf Al-Hafidz',
-        khutbah: "KH. Abdullah Syafi'i"
+        khutbah: "KH. Abdullah Syafi\'i"
       },
       ticker: 'Luruskan dan rapatkan shaf sebelum sholat dimulai  ✦  Harap menonaktifkan atau meng-silent nada dering handphone selama berada di dalam masjid  ✦  Jagalah kebersihan dan kekhusyukan Masjid DKM Baiturrahman  ✦  Salurkan infaq & shadaqah terbaik Anda melalui Kotak Amal Masjid.'
     };
@@ -807,7 +807,6 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Bersihkan query ?v= dari address bar agar tampilan tetap rapi setelah reload
       try {
         const url = new URL(window.location.href);
         if (url.searchParams.has('v')) {
