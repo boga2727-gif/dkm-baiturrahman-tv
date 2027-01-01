@@ -79,7 +79,7 @@
     </div>
 
     <div class="rounded-2xl bg-[#01120c]/90 border border-amber-400/30 p-4 space-y-2.5 text-xs">
-      <div class="font-bold text-amber-300 uppercase">Evaluasi Bentrok Jadwal Sekitar Langonsari</div>
+      
       <input id="clash-note" type="text" placeholder="Contoh: Bentrok pengajian RW 04 / acara desa tetangga" class="w-full px-3 py-2 rounded-xl bg-[#063828] border border-amber-400/30 text-white" />
       <div id="local-rekap" class="text-amber-100/90 pt-1">Total lokal: 0 jamaah</div>
       <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1" id="recent-list"></div>
@@ -139,8 +139,7 @@
         gate: currentGate,
         rw: document.getElementById('rw-select').value,
         name: name || 'Rombongan',
-        count: Number(count) || 1,
-        clashNote: document.getElementById('clash-note').value.trim()
+        count: Number(count) || 1
       };
       const logs = readJson(LOG_KEY);
       logs.push(entry);
@@ -188,8 +187,8 @@
 
     function exportCsv() {
       const logs = readJson(LOG_KEY);
-      const rows = [['Timestamp', 'Event_ID', 'Gate', 'RW', 'Nama_Jamaah', 'Count', 'Clash_Note']];
-      logs.forEach(r => rows.push([r.timestamp, r.eventId, r.gate, r.rw, r.name || 'Rombongan', r.count, r.clashNote || '']));
+      const rows = [['Timestamp', 'Event_ID', 'Gate', 'RW', 'Nama_Jamaah', 'Count']];
+      logs.forEach(r => rows.push([r.timestamp, r.eventId, r.gate, r.rw, r.name || 'Rombongan', r.count]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
