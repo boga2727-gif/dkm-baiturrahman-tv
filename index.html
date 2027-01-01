@@ -290,6 +290,16 @@
                 <h3 class="font-display text-2xl xl:text-4xl font-extrabold gold-gradient-text leading-snug" id="tabligh-display-theme"></h3>
                 <p class="text-xs xl:text-sm text-gold-100/85 mt-2 leading-relaxed" id="tabligh-display-profile"></p>
               </div>
+              <div class="rounded-xl bg-royal-950/80 border border-gold-400/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] uppercase tracking-[0.2em] text-gold-300 font-bold">Evaluasi Tabligh Akbar &amp; Ustadz (TV)</div>
+                  <div class="text-xs xl:text-sm text-gold-100 truncate" id="tabligh-display-eval">Belum ada catatan evaluasi.</div>
+                </div>
+                <div class="shrink-0 text-right rounded-lg bg-emerald-950/80 border border-emerald-400/35 px-3 py-1.5">
+                  <div class="text-[9px] uppercase tracking-[0.2em] text-emerald-300 font-bold">Transparansi Infaq</div>
+                  <div class="text-sm xl:text-base font-extrabold text-emerald-200 tabular-nums" id="tabligh-display-infaq">Rp 0</div>
+                </div>
+              </div>
               <div class="flex items-center justify-between pt-3 border-t border-gold-400/25 gap-4">
                 <div>
                   <div class="text-[11px] uppercase tracking-widest text-gold-300/80 font-semibold">Penceramah / Ustadz</div>
@@ -504,6 +514,13 @@
         <div id="t-rutin" class="m-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
         <div id="t-tabligh" class="m-panel hidden space-y-4">
+          <div class="rounded-2xl bg-royal-900/70 border border-gold-400/30 p-4 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-gold-200 uppercase">Rotasi Ustadz &amp; Imam Sholat Jumat (Menyesuaikan Kesiapan)</span>
+              <button type="button" onclick="rotateJumatSlot()" class="px-3 py-1.5 rounded-lg bg-gold-400 text-royal-950 font-extrabold cursor-pointer">Gilir Otomatis Berikutnya</button>
+            </div>
+            <div id="t-jumat-pool" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+          </div>
           <div class="rounded-2xl bg-royal-900/70 border border-gold-400/30 p-3 text-xs text-gold-100/90">
             Atur jadwal 12 bulan Tabligh Akbar lengkap dengan foto ustadz (URL atau path lokal seperti <code>assets/ustadz-01.jpg</code>) dan profil singkat. Slide bulan aktif dipilih otomatis sesuai bulan berjalan.
           </div>
@@ -550,7 +567,7 @@
   </div>
 
   <script>
-    const KEY = 'dkm_baiturrahman_premium_v8';
+    const KEY = 'dkm_baiturrahman_premium_v10';
 
     const DEFAULT_STATE = {
       name: 'MASJID DKM BAITURRAHMAN',
@@ -562,20 +579,21 @@
       imsak: '04:10',
       syuruq: '05:42',
       prayers: [
-        { id: 'subuh', label: 'Subuh', time: '04:20', iqomahMin: 12, imam: 'Ust. H. Dadang M.', backup: 'Ust. Asep Saepudin' },
-        { id: 'dzuhur', label: 'Dzuhur', time: '11:55', iqomahMin: 10, imam: 'Ust. Rahmat Hidayat', backup: 'Bpk. H. Endang S.' },
-        { id: 'ashar', label: 'Ashar', time: '15:20', iqomahMin: 10, imam: 'Ust. Dedi Kurniawan', backup: 'Ust. M. Ridwan' },
-        { id: 'maghrib', label: 'Maghrib', time: '18:08', iqomahMin: 7, imam: 'Ust. M. Yusuf', backup: 'Ust. H. Dadang M.' },
-        { id: 'isya', label: 'Isya', time: '19:22', iqomahMin: 10, imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
+        { id: 'subuh', label: 'Subuh', time: '04:20', iqomahMin: 12, muadzin: 'Ust. Asep Saepudin', imam: 'Ust. H. Dadang M.', backup: 'Ust. Asep Saepudin' },
+        { id: 'dzuhur', label: 'Dzuhur', time: '11:55', iqomahMin: 10, muadzin: 'Bpk. H. Endang S.', imam: 'Ust. Rahmat Hidayat', backup: 'Bpk. H. Endang S.' },
+        { id: 'ashar', label: 'Ashar', time: '15:20', iqomahMin: 10, muadzin: 'Ust. M. Ridwan', imam: 'Ust. Dedi Kurniawan', backup: 'Ust. M. Ridwan' },
+        { id: 'maghrib', label: 'Maghrib', time: '18:08', iqomahMin: 7, muadzin: 'Ust. H. Dadang M.', imam: 'Ust. M. Yusuf', backup: 'Ust. H. Dadang M.' },
+        { id: 'isya', label: 'Isya', time: '19:22', iqomahMin: 10, muadzin: 'Ust. Rahmat Hidayat', imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
       ],
       routines: [
+        { title: 'Jumat Berkah', schedule: "Jumat • Ba'da Subuh", teacher: 'Tim DKM & IPMA RW 07', note: 'Pembagian paket sarapan & keberkahan untuk jamaah setiap Jumat.' },
         { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. H. Asep Saepudin', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
         { title: "Belajar Al-Qur'an", schedule: "Minggu • Ba'da Subuh", teacher: 'Ust. M. Ridwan, S.Pd.I', note: "Bimbingan baca Iqra & Tadarus Al-Qur'an." },
         { title: 'Belajar Hadis', schedule: "Selasa • Ba'da Maghrib", teacher: 'Ust. Rahmat Hidayat, Lc.', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
         { title: 'Pengajian Ibu-Ibu', schedule: "Kamis • Ba'da Ashar", teacher: 'Ustadzah Hj. Siti Maryam', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
       ],
       yearlyTabligh: [
-        { month: 'Januari', date: 'Ahad, 17 Jan 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: 'assets/ustadz-01.jpg', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an" },
+        { month: 'Januari', date: 'Ahad, 17 Jan 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: 'assets/ustadz-01.jpg', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an", evaluation: 'Kehadiran jamaah padat & tertib, sesi tanya jawab berjalan interaktif.', infaq: 'Rp 3.450.000' },
         { month: 'Februari', date: 'Ahad, 21 Feb 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: 'assets/ustadz-02.jpg', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Menyiapkan Hati Menyambut Bulan Suci Ramadhan' },
         { month: 'Maret', date: 'Ahad, 14 Mar 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: 'assets/ustadz-03.jpg', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Meraih Kemuliaan Lailatul Qadar & Zakat Fitrah' },
         { month: 'April', date: 'Ahad, 18 Apr 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Dadang M.', photo: 'assets/ustadz-04.jpg', profile: 'Da\'i Kondang Pameungpeuk • Pembina DKM', theme: 'Istiqomah Ibadah Pasca Ramadhan & Halal Bihalal' },
@@ -588,6 +606,14 @@
         { month: 'November', date: 'Ahad, 21 Nov 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: 'assets/ustadz-11.jpg', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Peran Masjid sebagai Pusat Pendidikan & Persatuan RW 07' },
         { month: 'Desember', date: 'Ahad, 19 Des 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Yusuf Al-Hafidz', photo: 'assets/ustadz-12.jpg', profile: 'Hafidz 30 Juz • Pembina Rumah Tahfidz', theme: 'Muhasabah Akhir Tahun & Menyongsong Tahun Baru' }
       ],
+      jumatRotation: {
+        activeIndex: 0,
+        pool: [
+          { ustadz: 'Ust. H. Ahmad Fauzi, Lc.', imam: 'Ust. H. Ahmad Fauzi, Lc.', status: 'Siap' },
+          { ustadz: 'Ust. Rahmat Hidayat, Lc.', imam: 'Ust. M. Yusuf Al-Hafidz', status: 'Siap' },
+          { ustadz: "KH. Abdullah Syafi'i", imam: "KH. Abdullah Syafi'i", status: 'Cadangan / Menyesuaikan' }
+        ]
+      },
       ramadhan: {
         enabled: true,
         night: 'Malam ke-1 Ramadhan 1448 H',
@@ -608,7 +634,8 @@
             prayers: Array.isArray(parsed.prayers) && parsed.prayers.length === 5
               ? parsed.prayers.map((p, idx) => ({ ...DEFAULT_STATE.prayers[idx], ...p }))
               : DEFAULT_STATE.prayers,
-            routines: Array.isArray(parsed.routines) && parsed.routines.length === 4 ? parsed.routines : DEFAULT_STATE.routines,
+            routines: Array.isArray(parsed.routines) && parsed.routines.length >= 4 ? parsed.routines : DEFAULT_STATE.routines,
+            jumatRotation: { ...DEFAULT_STATE.jumatRotation, ...(parsed.jumatRotation || {}), pool: Array.isArray(parsed.jumatRotation?.pool) && parsed.jumatRotation.pool.length ? parsed.jumatRotation.pool : DEFAULT_STATE.jumatRotation.pool },
             yearlyTabligh: Array.isArray(parsed.yearlyTabligh) && parsed.yearlyTabligh.length === 12
               ? parsed.yearlyTabligh.map((t, idx) => ({ ...DEFAULT_STATE.yearlyTabligh[idx], ...t }))
               : DEFAULT_STATE.yearlyTabligh,
@@ -668,7 +695,7 @@
 
     const SLIDE_TITLES = [
       'Jadwal Imam & Pengganti Sholat 5 Waktu',
-      'Jadwal Kajian Rutin Mingguan (Scroll Otomatis)',
+      'Jadwal Kajian Rutin Mingguan',
       'Highlight Tabligh Akbar Bulan Ini • RW 07',
       'Kalender 12 Bulan Tabligh Akbar & Foto Ustadz',
       'Jadwal Khusus Ramadhan • Tarawih & Khutbah'
@@ -700,20 +727,27 @@
                 <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz</div>
                 <div class="text-lg xl:text-2xl font-extrabold text-white">${r.teacher}</div>
               </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepRoutine(-1)" class="px-3.5 py-2 rounded-xl bg-royal-900 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">← Prev</button>
+                <button type="button" onclick="stepRoutine(1)" class="px-3.5 py-2 rounded-xl bg-royal-900 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Next →</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
+    function stepRoutine(delta = 1) {
+      const len = state.routines.length;
+      if (!len) return;
+      const prev = routineIndex;
+      routineIndex = (routineIndex + delta + len) % len;
+      renderRoutineStage(prev);
+    }
+
     function startRoutineScrollLoop() {
       if (routineTimer) clearInterval(routineTimer);
-      routineTimer = setInterval(() => {
-        if (activeSlideIdx !== 1 || overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) return;
-        const prev = routineIndex;
-        routineIndex = (routineIndex + 1) % state.routines.length;
-        renderRoutineStage(prev);
-      }, 3600);
+      routineTimer = null;
     }
 
     function renderYearlyTabligh() {
@@ -726,6 +760,8 @@
       document.getElementById('tabligh-display-ustadz').textContent = cur.ustadz;
       document.getElementById('tabligh-display-theme').textContent = cur.theme;
       document.getElementById('tabligh-display-profile').textContent = cur.profile || '';
+      document.getElementById('tabligh-display-eval').textContent = cur.evaluation || 'Belum ada catatan evaluasi.';
+      document.getElementById('tabligh-display-infaq').textContent = cur.infaq || 'Rp 0';
 
       const img = document.getElementById('tabligh-display-photo');
       const fb = document.getElementById('tabligh-photo-fallback');
@@ -792,11 +828,17 @@
               <div class="font-display text-lg xl:text-xl font-bold gold-gradient-text uppercase tracking-wider">${p.label}</div>
               <div class="text-sm font-bold text-gold-200/80 tabular-nums">${p.time} WIB &bull; Iqomah ${p.iqomahMin || 10}m</div>
             </div>
-            <div class="my-auto py-3">
-              <div class="text-[10px] uppercase tracking-[0.2em] text-emerald-300/80 font-bold mb-1">Imam Utama</div>
-              <div class="text-base xl:text-lg font-extrabold text-white leading-snug">${p.imam}</div>
+            <div class="my-auto py-2 space-y-2">
+              <div>
+                <div class="text-[10px] uppercase tracking-[0.2em] text-emerald-300/80 font-bold">Imam Utama</div>
+                <div class="text-base xl:text-lg font-extrabold text-white leading-snug">${p.imam}</div>
+              </div>
+              <div class="rounded-lg bg-royal-900/60 border border-gold-400/20 px-2 py-1.5">
+                <div class="text-[9px] uppercase tracking-[0.2em] text-gold-300 font-bold">Muadzin</div>
+                <div class="text-xs xl:text-sm font-bold text-gold-100">${p.muadzin || '-'}</div>
+              </div>
             </div>
-            <div class="pt-2.5 border-t border-gold-400/20 bg-royal-900/50 rounded-xl p-2">
+            <div class="pt-2 border-t border-gold-400/20 bg-royal-900/50 rounded-xl p-2">
               <div class="text-[10px] uppercase tracking-[0.2em] text-gold-300 font-bold">Imam Pengganti</div>
               <div class="text-xs xl:text-sm font-semibold text-gold-100 mt-0.5">${p.backup}</div>
             </div>
@@ -1113,7 +1155,11 @@
             <label class="block text-xs font-bold text-gold-300 mb-1">Iqomah (mnt)</label>
             <input id="fp-iqomah-${i}" type="number" min="1" max="45" value="${p.iqomahMin || 10}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white font-bold" />
           </div>
-          <div class="md:col-span-2">
+          <div>
+            <label class="block text-xs font-bold text-gold-200 mb-1">Muadzin</label>
+            <input id="fp-muadzin-${i}" type="text" value="${p.muadzin || ''}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white" />
+          </div>
+          <div>
             <label class="block text-xs font-bold text-gold-200 mb-1">Imam Utama</label>
             <input id="fp-imam-${i}" type="text" value="${p.imam}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white" />
           </div>
@@ -1141,7 +1187,19 @@
           <input id="ft-photo-${i}" type="text" value="${t.photo}" placeholder="URL/Path Foto Ustadz" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-200" />
           <input id="ft-theme-${i}" type="text" value="${t.theme}" placeholder="Tema Tabligh Akbar" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
           <input id="ft-profile-${i}" type="text" value="${t.profile}" placeholder="Profil singkat Ustadz" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-100" />
+          <input id="ft-eval-${i}" type="text" value="${t.evaluation || ''}" placeholder="Evaluasi Tabligh Akbar & Ustadz (tampil di TV)" class="md:col-span-4 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-100" />
+          <input id="ft-infaq-${i}" type="text" value="${t.infaq || ''}" placeholder="Infaq Tabligh Akbar (cth: Rp 3.450.000)" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-emerald-400/40 text-emerald-200 font-bold" />
         </div>
+      `).join('');
+
+      const pool = state.jumatRotation?.pool || [];
+      const activeJ = state.jumatRotation?.activeIndex || 0;
+      document.getElementById('t-jumat-pool').innerHTML = pool.map((j, idx) => `
+        <button type="button" onclick="selectJumatSlot(${idx})" class="text-left p-2.5 rounded-xl border ${idx === activeJ ? 'bg-gold-400/20 border-gold-300 text-white' : 'bg-royal-950/80 border-gold-400/25 text-gold-200'} cursor-pointer">
+          <div class="font-extrabold text-[11px] uppercase">${idx === activeJ ? 'AKTIF JUMAT INI' : 'OPSI ' + (idx + 1)} • ${j.status}</div>
+          <div class="font-bold truncate">Khatib: ${j.ustadz}</div>
+          <div class="text-[11px] text-gold-100/80 truncate">Imam: ${j.imam}</div>
+        </button>
       `).join('');
 
       document.getElementById('in-ram-enabled').checked = state.ramadhan.enabled;
@@ -1179,6 +1237,7 @@
       state.prayers.forEach((p, i) => {
         p.time = document.getElementById(`fp-time-${i}`).value;
         p.iqomahMin = Math.max(1, Number(document.getElementById(`fp-iqomah-${i}`).value) || 10);
+        p.muadzin = document.getElementById(`fp-muadzin-${i}`).value;
         p.imam = document.getElementById(`fp-imam-${i}`).value;
         p.backup = document.getElementById(`fp-backup-${i}`).value;
       });
@@ -1195,6 +1254,8 @@
         t.photo = document.getElementById(`ft-photo-${i}`).value;
         t.theme = document.getElementById(`ft-theme-${i}`).value;
         t.profile = document.getElementById(`ft-profile-${i}`).value;
+        t.evaluation = document.getElementById(`ft-eval-${i}`).value;
+        t.infaq = document.getElementById(`ft-infaq-${i}`).value;
       });
 
       state.ramadhan = {
@@ -1208,6 +1269,20 @@
       renderAll();
       closeSettings();
       notify('Perubahan berhasil disimpan & diterapkan!');
+    }
+
+    function selectJumatSlot(idx) {
+      state.jumatRotation.activeIndex = idx;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      openSettings();
+      notify('Khatib & Imam Jumat diperbarui sesuai kesiapan!');
+    }
+
+    function rotateJumatSlot() {
+      const pool = state.jumatRotation?.pool || [];
+      if (!pool.length) return;
+      const nextIdx = ((state.jumatRotation.activeIndex || 0) + 1) % pool.length;
+      selectJumatSlot(nextIdx);
     }
 
     function resetDefault() {
