@@ -113,14 +113,27 @@
       pointer-events: auto;
     }
 
-    /* Jadwal mingguan tampil statis satu per satu (tanpa auto-scroll) */
+    /* Jadwal mingguan scroll ke atas satu per satu otomatis */
     .routine-slot {
-      display: none;
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      opacity: 0;
+      transform: translateY(100%);
+      pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
     }
     .routine-slot.is-current {
-      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .routine-slot.is-exit {
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+      z-index: 1;
     }
 
     .control-fade {
@@ -720,10 +733,7 @@
                 <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz</div>
                 <div class="text-lg xl:text-2xl font-extrabold text-white">${r.teacher}</div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="stepRoutine(-1)" class="px-3.5 py-2 rounded-xl bg-royal-900 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">← Prev</button>
-                <button type="button" onclick="stepRoutine(1)" class="px-3.5 py-2 rounded-xl bg-royal-900 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Next →</button>
-              </div>
+
             </div>
           </div>
         `;
@@ -864,6 +874,8 @@
     function showSlide(idx) {
       activeSlideIdx = idx;
       slideElapsed = 0;
+      routineCycleDone = false;
+      if (idx === 1) routineIndex = 0;
       document.querySelectorAll('.slide-item').forEach(el => {
         el.classList.toggle('active', el.dataset.index === String(idx));
       });
@@ -881,6 +893,8 @@
       showSlide(idx);
     }
 
+    let routineCycleDone = false;
+
     function startSlideLoop() {
       if (slideTimer) clearInterval(slideTimer);
       slideTimer = setInterval(() => {
@@ -889,7 +903,25 @@
         slideElapsed += 100;
         const pct = Math.min(100, (slideElapsed / durationMs) * 100);
         document.getElementById('slide-progress-bar').style.width = pct + '%';
-        if (slideElapsed >= durationMs) {
+
+        if (activeSlideIdx === 1) {
+          const total = (Array.isArray(state.routines) && state.routines.length) ? state.routines.length : DEFAULT_STATE.routines.length;
+          const stepMs = Math.max(2500, Math.round(durationMs / Math.max(1, total)));
+          const expectedRoutineIdx = Math.min(total - 1, Math.floor(slideElapsed / stepMs));
+          if (expectedRoutineIdx !== routineIndex) {
+            const prev = routineIndex;
+            routineIndex = expectedRoutineIdx;
+            renderRoutineStage(prev);
+          }
+          if (slideElapsed >= stepMs * total) {
+            routineCycleDone = true;
+          } else {
+            return;
+          }
+        }
+
+        if (slideElapsed >= durationMs || (activeSlideIdx === 1 && routineCycleDone)) {
+          routineCycleDone = false;
           const visible = getVisibleSlideIndexes();
           const curPos = visible.indexOf(activeSlideIdx);
           const nextIdx = visible[(curPos + 1) % visible.length];
