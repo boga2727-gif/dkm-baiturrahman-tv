@@ -300,6 +300,25 @@
             </div>
           </div>
         </div>
+
+        <!-- SLIDE KHUSUS MENJELANG ADZAN (MENGHENTIKAN SLIDESHOW LAIN) -->
+        <div class="slide-item flex items-center justify-center p-5" data-index="pre_adzan" id="slide-pre-adzan">
+          <div class="w-full h-full rounded-2xl bg-gradient-to-br from-royal-800/90 via-royal-900/95 to-royal-950 border-2 border-gold-300/60 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <span class="px-5 py-1.5 rounded-full bg-gold-300 text-royal-950 font-extrabold text-xs xl:text-sm uppercase tracking-[0.25em] mb-4">
+              Slideshow Dijeda Sementara
+            </span>
+            <h3 class="font-display text-4xl xl:text-6xl font-extrabold gold-gradient-text tracking-wider" id="pre-adzan-title">
+              MENJELANG WAKTU ADZAN
+            </h3>
+            <p class="text-lg xl:text-2xl text-gold-100/90 font-semibold mt-2" id="pre-adzan-prayer"></p>
+            <div class="text-7xl xl:text-8xl font-extrabold text-white tabular-nums tracking-widest mt-6 drop-shadow-[0_0_24px_rgba(243,229,171,0.45)]" id="pre-adzan-countdown">
+              10:00
+            </div>
+            <p class="text-sm xl:text-base text-gold-200/80 mt-4">
+              Mohon menyiapkan diri dan menenangkan suasana di dalam masjid.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -317,7 +336,7 @@
     </div>
   </footer>
 
-  <!-- OVERLAY BESAR: ADZAN, COUNTDOWN IQOMAH, WAKTU IQOMAH & DOA SETELAH ADZAN -->
+  <!-- OVERLAY BESAR: ADZAN, COUNTDOWN IQOMAH & DOA SETELAH ADZAN -->
   <div id="prayer-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-8 bg-[#01120c]/95 backdrop-blur-xl">
     <div class="w-full max-w-6xl h-full max-h-[90vh] rounded-[36px] glass-luxe border-2 border-gold-300/70 p-8 xl:p-10 flex flex-col justify-between relative overflow-hidden alert-pulse">
       <div class="flex items-center justify-between border-b border-gold-400/30 pb-4">
@@ -366,6 +385,18 @@
     </div>
   </div>
 
+  <!-- LAYAR HITAM SAAT IQOMAH TERCAPAI (SHOLAT BERJAMAAH) -->
+  <div id="blackout-screen" onclick="dismissBlackout()" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black cursor-pointer">
+    <div id="iqomah-flash-banner" class="hidden text-center px-8">
+      <div class="text-xs xl:text-sm uppercase tracking-[0.35em] text-gold-300 font-bold mb-2">
+        Luruskan &amp; Rapatkan Shaf
+      </div>
+      <div id="iqomah-flash-title" class="font-display text-6xl xl:text-8xl font-extrabold gold-gradient-text tracking-wider">
+        IQOMAH
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PENGATURAN -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-royal-950 border border-gold-400/50 rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -405,21 +436,29 @@
               <input id="in-subtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white" />
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
             <div>
-              <label class="block text-xs font-bold text-gold-300 mb-1">Durasi Auto-Slide (detik)</label>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Slide (dtk)</label>
               <input id="in-duration" type="number" min="4" max="60" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gold-300 mb-1">Durasi Layar Adzan (detik)</label>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Pra-Adzan (mnt)</label>
+              <input id="in-pre-adzan-min" type="number" min="1" max="30" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Adzan (dtk)</label>
               <input id="in-adzan-sec" type="number" min="15" max="300" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gold-300 mb-1">Waktu Imsak</label>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Blackout (mnt)</label>
+              <input id="in-blackout-min" type="number" min="1" max="60" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Imsak</label>
               <input id="in-imsak" type="time" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-gold-300 mb-1">Waktu Syuruq</label>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Syuruq</label>
               <input id="in-syuruq" type="time" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
             </div>
           </div>
@@ -493,13 +532,15 @@
   </div>
 
   <script>
-    const KEY = 'dkm_baiturrahman_premium_v5';
+    const KEY = 'dkm_baiturrahman_premium_v6';
 
     const DEFAULT_STATE = {
       name: 'MASJID DKM BAITURRAHMAN',
       subtitle: 'Sukasari Indah • Pameungpeuk, Kab. Bandung',
       slideDuration: 10,
+      preAdzanMin: 10,
       adzanDurationSec: 120,
+      blackoutMin: 15,
       imsak: '04:10',
       syuruq: '05:42',
       prayers: [
@@ -554,8 +595,35 @@
     let activeSlideIdx = 0;
     let slideTimer = null;
     let slideElapsed = 0;
-    let triggeredPrayerKey = '';
-    let overlayState = null; // { mode: 'adzan'|'countdown'|'iqomah_now', prayer, endTs }
+    let triggeredAdzanKey = '';
+    let overlayState = null; // { mode: 'adzan'|'countdown', prayer, adzanEndTs, iqomahEndTs, isPreview }
+    let blackoutUntilTs = 0;
+    let iqomahBannerUntilTs = 0;
+    let preAdzanPrayer = null;
+    let preAdzanTargetTs = 0;
+
+    function playTone(kind) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = kind === 'iqomah' ? [660, 880, 1174.66] : [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const t = ctx.currentTime + idx * 0.24;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      } catch (e) {}
+    }
 
     function notify(msg) {
       const el = document.getElementById('toast');
@@ -664,20 +732,25 @@
       activeSlideIdx = idx;
       slideElapsed = 0;
       document.querySelectorAll('.slide-item').forEach(el => {
-        el.classList.toggle('active', Number(el.dataset.index) === idx);
+        el.classList.toggle('active', el.dataset.index === String(idx));
       });
-      document.getElementById('slide-header-title').textContent = SLIDE_TITLES[idx];
+      if (idx === 'pre_adzan') {
+        document.getElementById('slide-header-title').textContent = 'Pemberitahuan Menjelang Waktu Adzan';
+      } else {
+        document.getElementById('slide-header-title').textContent = SLIDE_TITLES[idx];
+      }
       renderSlideDots();
     }
 
     function manualSlide(idx) {
+      if (preAdzanPrayer) return;
       showSlide(idx);
     }
 
     function startSlideLoop() {
       if (slideTimer) clearInterval(slideTimer);
       slideTimer = setInterval(() => {
-        if (overlayState) return;
+        if (overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) return;
         const durationMs = Math.max(4, Number(state.slideDuration) || 10) * 1000;
         slideElapsed += 100;
         const pct = Math.min(100, (slideElapsed / durationMs) * 100);
@@ -692,32 +765,39 @@
     }
 
     function startAdzanSequence(prayer, isPreview = false) {
+      preAdzanPrayer = null;
+      preAdzanTargetTs = 0;
+      playTone('adzan');
       const now = Date.now();
-      const adzanSec = isPreview ? 8 : Math.max(15, Number(state.adzanDurationSec) || 120);
-      const iqomahMin = isPreview ? 0.15 : Math.max(1, Number(prayer.iqomahMin) || 10);
+      const adzanSec = isPreview ? 7 : Math.max(15, Number(state.adzanDurationSec) || 120);
+      const iqomahMin = isPreview ? 0.12 : Math.max(1, Number(prayer.iqomahMin) || 10);
       overlayState = {
         mode: 'adzan',
         prayer,
         adzanEndTs: now + adzanSec * 1000,
         iqomahEndTs: now + (adzanSec + iqomahMin * 60) * 1000,
-        iqomahBannerEndTs: null,
         isPreview
       };
       renderOverlay(now);
     }
 
+    function triggerIqomahBlackout(prayer, isPreview = false) {
+      overlayState = null;
+      playTone('iqomah');
+      const now = Date.now();
+      const bannerMs = isPreview ? 4000 : 8000;
+      const blackoutMs = isPreview ? 12000 : Math.max(1, Number(state.blackoutMin) || 15) * 60 * 1000;
+      iqomahBannerUntilTs = now + bannerMs;
+      blackoutUntilTs = now + blackoutMs;
+      document.getElementById('iqomah-flash-title').textContent = `IQOMAH ${prayer.label.toUpperCase()}`;
+      renderBlackout(now);
+    }
+
     function previewAlert(type) {
       const sample = state.prayers[3] || state.prayers[0];
       closeSettings();
-      const now = Date.now();
       if (type === 'iqomah_now') {
-        overlayState = {
-          mode: 'iqomah_now',
-          prayer: sample,
-          iqomahBannerEndTs: now + 15000,
-          isPreview: true
-        };
-        renderOverlay(now);
+        triggerIqomahBlackout(sample, true);
       } else {
         startAdzanSequence(sample, true);
       }
@@ -730,9 +810,36 @@
       ov.classList.remove('flex');
     }
 
+    function dismissBlackout() {
+      blackoutUntilTs = 0;
+      iqomahBannerUntilTs = 0;
+      renderBlackout(Date.now());
+    }
+
+    function renderBlackout(nowMs) {
+      const bo = document.getElementById('blackout-screen');
+      const banner = document.getElementById('iqomah-flash-banner');
+      if (nowMs < blackoutUntilTs) {
+        bo.classList.remove('hidden');
+        bo.classList.add('flex');
+        if (nowMs < iqomahBannerUntilTs) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+        const ov = document.getElementById('prayer-overlay');
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      } else {
+        bo.classList.add('hidden');
+        bo.classList.remove('flex');
+        banner.classList.add('hidden');
+      }
+    }
+
     function renderOverlay(nowMs) {
       const ov = document.getElementById('prayer-overlay');
-      if (!overlayState) {
+      if (!overlayState || nowMs < blackoutUntilTs) {
         ov.classList.add('hidden');
         ov.classList.remove('flex');
         return;
@@ -765,31 +872,21 @@
         const remSec = Math.max(0, Math.ceil((overlayState.iqomahEndTs - nowMs) / 1000));
         const m = String(Math.floor(remSec / 60)).padStart(2, '0');
         const s = String(remSec % 60).padStart(2, '0');
-        badge.textContent = 'PERSIAPAN SHOLAT BERJAMAah'.toUpperCase();
+        badge.textContent = 'PERSIAPAN SHOLAT BERJAMAAH';
         title.textContent = `IQOMAH ${overlayState.prayer.label.toUpperCase()}`;
         cdWrap.classList.remove('hidden');
         cdWrap.classList.add('flex');
         cdEl.textContent = `${m}:${s}`;
         doaBox.classList.remove('hidden');
         if (nowMs >= overlayState.iqomahEndTs) {
-          overlayState.mode = 'iqomah_now';
-          overlayState.iqomahBannerEndTs = nowMs + 25000;
-        }
-      } else if (overlayState.mode === 'iqomah_now') {
-        badge.textContent = 'WAKTU IQOMAH TIBA';
-        title.textContent = `IQOMAH ${overlayState.prayer.label.toUpperCase()}`;
-        cdWrap.classList.add('hidden');
-        cdWrap.classList.remove('flex');
-        imamEl.textContent = 'LURUSKAN & RAPATKAN SHAF SEBELUM SHOLAT DIMULAI';
-        doaBox.classList.add('hidden');
-        if (nowMs >= overlayState.iqomahBannerEndTs) {
-          dismissOverlay();
+          triggerIqomahBlackout(overlayState.prayer, overlayState.isPreview);
         }
       }
     }
 
     function updateClock() {
       const now = new Date();
+      const nowMs = now.getTime();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
@@ -797,15 +894,50 @@
 
       const ymd = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
       const hm = `${hh}:${mm}`;
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const preSec = Math.max(1, Number(state.preAdzanMin) || 10) * 60;
+
+      // Cek jendela menjelang adzan (menghentikan slideshow lain)
+      let upcomingPre = null;
+      let upcomingTargetTs = 0;
+      for (const p of state.prayers) {
+        const [ph, pm] = String(p.time || '00:00').split(':').map(Number);
+        const pSec = (ph || 0) * 3600 + (pm || 0) * 60;
+        const diff = pSec - nowSec;
+        if (diff > 0 && diff <= preSec) {
+          upcomingPre = p;
+          upcomingTargetTs = nowMs + diff * 1000;
+          break;
+        }
+      }
+
+      if (upcomingPre && !overlayState && nowMs >= blackoutUntilTs) {
+        preAdzanPrayer = upcomingPre;
+        preAdzanTargetTs = upcomingTargetTs;
+        const rem = Math.max(0, Math.ceil((preAdzanTargetTs - nowMs) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        document.getElementById('pre-adzan-prayer').textContent = `Sholat ${upcomingPre.label} • ${upcomingPre.time} WIB`;
+        document.getElementById('pre-adzan-countdown').textContent = `${m}:${s}`;
+        document.getElementById('slide-progress-bar').style.width = '100%';
+        showSlide('pre_adzan');
+      } else if (preAdzanPrayer) {
+        preAdzanPrayer = null;
+        preAdzanTargetTs = 0;
+        showSlide(0);
+      }
+
       const matchedPrayer = state.prayers.find(p => p.time === hm);
       const triggerKey = matchedPrayer ? `${ymd}-${matchedPrayer.id}` : '';
-      if (matchedPrayer && now.getSeconds() <= 2 && triggeredPrayerKey !== triggerKey) {
-        triggeredPrayerKey = triggerKey;
+      if (matchedPrayer && now.getSeconds() <= 2 && triggeredAdzanKey !== triggerKey) {
+        triggeredAdzanKey = triggerKey;
         startAdzanSequence(matchedPrayer, false);
       }
+
       if (overlayState) {
-        renderOverlay(Date.now());
+        renderOverlay(nowMs);
       }
+      renderBlackout(nowMs);
 
       document.getElementById('date-masehi').textContent = new Intl.DateTimeFormat('id-ID', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -816,7 +948,6 @@
         document.getElementById('date-hijri').textContent = h + ' H';
       } catch (e) {}
 
-      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const times = state.prayers.map(p => {
         const [ph, pm] = String(p.time || '00:00').split(':').map(Number);
         return { ...p, sec: (ph || 0) * 3600 + (pm || 0) * 60 };
@@ -880,7 +1011,9 @@
       document.getElementById('in-name').value = state.name;
       document.getElementById('in-subtitle').value = state.subtitle;
       document.getElementById('in-duration').value = state.slideDuration;
+      document.getElementById('in-pre-adzan-min').value = state.preAdzanMin || 10;
       document.getElementById('in-adzan-sec').value = state.adzanDurationSec || 120;
+      document.getElementById('in-blackout-min').value = state.blackoutMin || 15;
       document.getElementById('in-imsak').value = state.imsak;
       document.getElementById('in-syuruq').value = state.syuruq;
       document.getElementById('in-ticker').value = state.ticker;
@@ -945,7 +1078,9 @@
       state.name = document.getElementById('in-name').value;
       state.subtitle = document.getElementById('in-subtitle').value;
       state.slideDuration = Math.max(4, Number(document.getElementById('in-duration').value) || 10);
+      state.preAdzanMin = Math.max(1, Number(document.getElementById('in-pre-adzan-min').value) || 10);
       state.adzanDurationSec = Math.max(15, Number(document.getElementById('in-adzan-sec').value) || 120);
+      state.blackoutMin = Math.max(1, Number(document.getElementById('in-blackout-min').value) || 15);
       state.imsak = document.getElementById('in-imsak').value;
       state.syuruq = document.getElementById('in-syuruq').value;
       state.ticker = document.getElementById('in-ticker').value;
@@ -1017,7 +1152,7 @@
           setTimeout(reloadFromGitHub, 60 * 1000);
           return;
         }
-        if (overlayState) {
+        if (overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) {
           setTimeout(reloadFromGitHub, 60 * 1000);
           return;
         }
