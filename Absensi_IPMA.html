@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi IPMA Baiturrahman - Tabligh Akbar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#021d14] text-amber-50 p-4 font-sans">
+  <div class="max-w-xl mx-auto space-y-4">
+    <div class="rounded-2xl bg-[#063828]/90 border border-amber-400/40 p-4 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-widest text-amber-300 font-bold">IPMA Baiturrahman • RW 07</div>
+        <h1 class="text-xl font-extrabold text-amber-100">Absensi Lapangan Tabligh Akbar</h1>
+        <p class="text-xs text-amber-200/80">Lapangan Komplek Sukasari Indah, Desa Langonsari</p>
+      </div>
+      <span id="sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-900/80 border border-emerald-400/40 text-emerald-200 shrink-0">Web App Aktif</span>
+    </div>
+
+    <div class="rounded-2xl bg-[#01120c]/90 border border-amber-400/30 p-4 space-y-3">
+      <div class="grid grid-cols-3 gap-2" id="gate-bar">
+        <button type="button" onclick="setGate('Gerbang Utara')" data-g="Gerbang Utara" class="g-btn py-2.5 rounded-xl bg-amber-400 text-[#01120c] font-extrabold text-xs">Utara</button>
+        <button type="button" onclick="setGate('Gerbang Timur')" data-g="Gerbang Timur" class="g-btn py-2.5 rounded-xl bg-[#063828] text-amber-200 font-bold text-xs">Timur</button>
+        <button type="button" onclick="setGate('Gerbang Selatan')" data-g="Gerbang Selatan" class="g-btn py-2.5 rounded-xl bg-[#063828] text-amber-200 font-bold text-xs">Selatan</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] text-amber-300 font-bold mb-1">Asal RW / Daerah</label>
+          <select id="rw-select" class="w-full px-3 py-2.5 rounded-xl bg-[#063828] border border-amber-400/40 text-white text-sm font-semibold">
+            <option>RW 01</option><option>RW 02</option><option>RW 03</option><option>RW 04</option>
+            <option>RW 05</option><option>RW 06</option><option selected>RW 07 (Sukasari Indah)</option>
+            <option>RW 08</option><option>RW 09</option><option>RW 10</option><option>RW 11</option>
+            <option>RW 12</option><option>RW 13</option><option>RW 14</option><option>RW 15</option>
+            <option>RW 16</option><option>Luar Langonsari</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-amber-300 font-bold mb-1">Kode Event</label>
+          <input id="event-id" type="text" value="TABLIGH-2027-01" class="w-full px-3 py-2.5 rounded-xl bg-[#063828] border border-amber-400/40 text-white text-sm font-semibold" />
+        </div>
+      </div>
+
+      <!-- INPUT NAMA 1 PER 1 -->
+      <form onsubmit="submitNamedAttendance(event)" class="space-y-2 pt-1">
+        <label class="block text-[11px] text-amber-300 font-bold">Nama Jamaah (Absen 1 per 1)</label>
+        <div class="flex gap-2">
+          <input
+            id="jamaah-name"
+            type="text"
+            required
+            autocomplete="off"
+            placeholder="Ketik nama jamaah lalu tekan Enter / Absen"
+            class="flex-1 px-3.5 py-3 rounded-xl bg-[#063828] border border-amber-400/50 text-white text-sm font-semibold focus:outline-none focus:border-amber-300"
+          />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shrink-0 cursor-pointer">
+            Absen +1
+          </button>
+        </div>
+      </form>
+
+      <!-- OPSI CEPAT ROMBONGAN (OPSIONAL) -->
+      <div class="pt-1">
+        <div class="text-[10px] uppercase tracking-wider text-amber-200/65 mb-1.5">Input Rombongan Cepat (Tanpa Nama)</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="tapGroup(1)" class="py-2.5 rounded-xl bg-[#063828] hover:bg-[#0b523a] border border-amber-400/30 font-extrabold text-sm cursor-pointer">+1</button>
+          <button type="button" onclick="tapGroup(2)" class="py-2.5 rounded-xl bg-[#063828] hover:bg-[#0b523a] border border-amber-400/30 font-extrabold text-sm cursor-pointer">+2</button>
+          <button type="button" onclick="tapGroup(5)" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#01120c] font-extrabold text-sm cursor-pointer">+5</button>
+          <button type="button" onclick="tapGroup(10)" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#01120c] font-extrabold text-sm cursor-pointer">+10</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs pt-2 border-t border-amber-400/20 gap-2">
+        <span id="status-text" class="text-amber-200/85 truncate">Siap mencatat 1 per 1</span>
+        <button type="button" onclick="flushQueue()" class="px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 font-bold shrink-0 cursor-pointer">
+          Sync Ulang (<span id="pending-count">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-[#01120c]/90 border border-amber-400/30 p-4 space-y-2.5 text-xs">
+      <div class="font-bold text-amber-300 uppercase">Evaluasi Bentrok Jadwal Sekitar Langonsari</div>
+      <input id="clash-note" type="text" placeholder="Contoh: Bentrok pengajian RW 04 / acara desa tetangga" class="w-full px-3 py-2 rounded-xl bg-[#063828] border border-amber-400/30 text-white" />
+      <div id="local-rekap" class="text-amber-100/90 pt-1">Total lokal: 0 jamaah</div>
+      <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1" id="recent-list"></div>
+      <button type="button" onclick="exportCsv()" class="w-full py-2.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 font-bold cursor-pointer">Export CSV Lokal</button>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxY2K0W0tVVIOOLn9-TkIcJuFvPd-gs-Rd0mzPiLWi1EBrnu5uZaMsKfWvBffhoPoIE/exec';
+    const QUEUE_KEY = 'ipma_queue_v2';
+    const LOG_KEY = 'ipma_local_logs_v2';
+    let currentGate = 'Gerbang Utara';
+
+    function setGate(g) {
+      currentGate = g;
+      document.querySelectorAll('.g-btn').forEach(b => {
+        b.className = b.dataset.g === g
+          ? 'g-btn py-2.5 rounded-xl bg-amber-400 text-[#01120c] font-extrabold text-xs'
+          : 'g-btn py-2.5 rounded-xl bg-[#063828] text-amber-200 font-bold text-xs';
+      });
+    }
+
+    function readJson(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
+    function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    function renderRekap() {
+      const logs = readJson(LOG_KEY);
+      const q = readJson(QUEUE_KEY);
+      const total = logs.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const namedCount = logs.filter(x => x.name && x.name !== 'Rombongan').length;
+      const byGate = {};
+      const byRw = {};
+      logs.forEach(x => {
+        byGate[x.gate] = (byGate[x.gate] || 0) + (Number(x.count) || 0);
+        byRw[x.rw] = (byRw[x.rw] || 0) + (Number(x.count) || 0);
+      });
+      document.getElementById('pending-count').textContent = q.length;
+      document.getElementById('local-rekap').innerHTML = `
+        <div><b>Total Lokal:</b> ${total} jamaah (Bernama: ${namedCount})</div>
+        <div><b>Gerbang:</b> ${Object.entries(byGate).map(([k,v]) => `${k}: ${v}`).join(' • ') || '-'}</div>
+        <div><b>RW Terbanyak:</b> ${Object.entries(byRw).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v]) => `${k} (${v})`).join(', ') || '-'}</div>
+      `;
+
+      const recent = logs.slice(-8).reverse();
+      document.getElementById('recent-list').innerHTML = recent.map(r => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#063828]/70 border border-amber-400/20">
+          <span class="font-bold text-amber-100 truncate">${r.name} <span class="text-amber-300/80 font-normal">(${r.rw})</span></span>
+          <span class="text-[11px] text-amber-200/80 shrink-0 ml-2">${r.gate.replace('Gerbang ', '')} • +${r.count}</span>
+        </div>
+      `).join('');
+    }
+
+    async function recordAttendance({ name, count }) {
+      const entry = {
+        timestamp: new Date().toISOString(),
+        eventId: document.getElementById('event-id').value.trim() || 'TABLIGH-2027-01',
+        gate: currentGate,
+        rw: document.getElementById('rw-select').value,
+        name: name || 'Rombongan',
+        count: Number(count) || 1,
+        clashNote: document.getElementById('clash-note').value.trim()
+      };
+      const logs = readJson(LOG_KEY);
+      logs.push(entry);
+      writeJson(LOG_KEY, logs);
+
+      const q = readJson(QUEUE_KEY);
+      q.push(entry);
+      writeJson(QUEUE_KEY, q);
+      renderRekap();
+      document.getElementById('status-text').textContent = `Tercatat: ${entry.name} (${currentGate})`;
+      await flushQueue();
+    }
+
+    async function submitNamedAttendance(e) {
+      e.preventDefault();
+      const input = document.getElementById('jamaah-name');
+      const name = input.value.trim();
+      if (!name) return;
+      input.value = '';
+      input.focus();
+      await recordAttendance({ name, count: 1 });
+    }
+
+    async function tapGroup(count) {
+      await recordAttendance({ name: 'Rombongan', count });
+    }
+
+    async function flushQueue() {
+      const q = readJson(QUEUE_KEY);
+      if (!q.length) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ rows: q })
+        });
+        writeJson(QUEUE_KEY, []);
+        renderRekap();
+        document.getElementById('status-text').textContent = 'Tersinkron ke Google Sheets';
+      } catch (e) {
+        document.getElementById('status-text').textContent = 'Offline — tersimpan di antrean';
+      }
+    }
+
+    function exportCsv() {
+      const logs = readJson(LOG_KEY);
+      const rows = [['Timestamp', 'Event_ID', 'Gate', 'RW', 'Nama_Jamaah', 'Count', 'Clash_Note']];
+      logs.forEach(r => rows.push([r.timestamp, r.eventId, r.gate, r.rw, r.name || 'Rombongan', r.count, r.clashNote || '']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Absensi_IPMA_Bernama.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('online', flushQueue);
+    renderRekap();
+  </script>
+</body>
+</html>
