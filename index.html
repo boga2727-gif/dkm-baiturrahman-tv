@@ -500,22 +500,22 @@
         { id: 'isya', label: 'Isya', time: '19:22', imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
       ],
       routines: [
-        { title: 'Tahsin Al-Qur\'an', schedule: 'Sabtu • Ba\'da Subuh', teacher: 'Ust. H. Asep Saepudin', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
-        { title: 'Belajar Al-Qur\'an', schedule: 'Minggu • Ba\'da Subuh', teacher: 'Ust. M. Ridwan, S.Pd.I', note: 'Bimbingan baca Iqra & Tadarus Al-Qur\'an.' },
-        { title: 'Belajar Hadis', schedule: 'Selasa • Ba\'da Maghrib', teacher: 'Ust. Rahmat Hidayat, Lc.', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
-        { title: 'Pengajian Ibu-Ibu', schedule: 'Kamis • Ba\'da Ashar', teacher: 'Ustadzah Hj. Siti Maryam', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
+        { title: 'Tahsin Al-Qur'an', schedule: 'Sabtu • Ba'da Subuh', teacher: 'Ust. H. Asep Saepudin', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
+        { title: 'Belajar Al-Qur'an', schedule: 'Minggu • Ba'da Subuh', teacher: 'Ust. M. Ridwan, S.Pd.I', note: 'Bimbingan baca Iqra & Tadarus Al-Qur'an.' },
+        { title: 'Belajar Hadis', schedule: 'Selasa • Ba'da Maghrib', teacher: 'Ust. Rahmat Hidayat, Lc.', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
+        { title: 'Pengajian Ibu-Ibu', schedule: 'Kamis • Ba'da Ashar', teacher: 'Ustadzah Hj. Siti Maryam', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
       ],
       tabligh: {
         date: 'Ahad, 17 Januari 2027',
         time: "Ba'da Isya (19.45 WIB)",
         ustadz: 'Ustadz H. Ahmad Fauzi, Lc.',
-        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur\'an"'
+        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur'an"'
       },
       ramadhan: {
         enabled: true,
         night: 'Malam ke-1 Ramadhan 1448 H',
         imam: 'Ustadz M. Yusuf Al-Hafidz',
-        khutbah: 'KH. Abdullah Syafi\'i'
+        khutbah: 'KH. Abdullah Syafi'i'
       },
       ticker: "Luruskan dan rapatkan shaf sebelum sholat dimulai  ✦  Harap menonaktifkan atau meng-silent nada dering handphone selama berada di dalam masjid  ✦  Jagalah kebersihan dan kekhusyukan Masjid DKM Baiturrahman  ✦  Salurkan infaq & shadaqah terbaik Anda melalui Kotak Amal Masjid."
     };
@@ -862,6 +862,28 @@
       startSlideLoop();
       setInterval(updateClock, 1000);
     };
+  </script>
+
+  <!-- ==================== AUTO-REFRESH GITHUB PAGES (SETIAP 1 JAM) ==================== -->
+  <script>
+    (function () {
+      const INTERVAL_MS = 60 * 60 * 1000; // 1 jam
+
+      function reloadFromGitHub() {
+        // Jangan paksa reload saat modal Pengaturan sedang dibuka
+        const modal = document.getElementById('settings-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          setTimeout(reloadFromGitHub, 60 * 1000); // cek lagi 1 menit kemudian
+          return;
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', Date.now().toString());
+        window.location.replace(url.toString());
+      }
+
+      setTimeout(reloadFromGitHub, INTERVAL_MS);
+    })();
   </script>
 </body>
 </html>
