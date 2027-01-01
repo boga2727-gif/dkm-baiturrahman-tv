@@ -124,6 +124,12 @@
     .modal-scroll::-webkit-scrollbar { width: 7px; }
     .modal-scroll::-webkit-scrollbar-track { background: #021d14; border-radius: 6px; }
     .modal-scroll::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 6px; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 28px rgba(212, 175, 55, 0.28); transform: scale(1); }
+      50% { box-shadow: 0 0 58px rgba(243, 229, 171, 0.55); transform: scale(1.015); }
+    }
+    .alert-pulse { animation: pulseGlow 2.4s ease-in-out infinite; }
   </style>
 </head>
 <body class="font-sans flex flex-col justify-between relative">
@@ -311,6 +317,55 @@
     </div>
   </footer>
 
+  <!-- OVERLAY BESAR: ADZAN, COUNTDOWN IQOMAH, WAKTU IQOMAH & DOA SETELAH ADZAN -->
+  <div id="prayer-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-8 bg-[#01120c]/95 backdrop-blur-xl">
+    <div class="w-full max-w-6xl h-full max-h-[90vh] rounded-[36px] glass-luxe border-2 border-gold-300/70 p-8 xl:p-10 flex flex-col justify-between relative overflow-hidden alert-pulse">
+      <div class="flex items-center justify-between border-b border-gold-400/30 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-3.5 h-3.5 rounded-full bg-gold-300 animate-ping"></span>
+          <span id="overlay-badge" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-gold-400 to-gold-200 text-royal-950 font-extrabold text-sm uppercase tracking-[0.22em]">
+            WAKTU ADZAN TIBA
+          </span>
+        </div>
+        <button onclick="dismissOverlay()" class="px-4 py-2 rounded-xl bg-royal-950/90 border border-gold-400/40 text-gold-200 text-xs font-bold uppercase tracking-wider hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">
+          Tutup / Lewati
+        </button>
+      </div>
+
+      <div class="text-center my-auto py-4">
+        <div id="overlay-subtitle" class="text-lg xl:text-2xl uppercase tracking-[0.35em] text-gold-200 font-bold mb-2">
+          MASJID DKM BAITURRAHMAN
+        </div>
+        <div id="overlay-main-title" class="font-display text-6xl xl:text-8xl font-extrabold gold-gradient-text tracking-wider leading-none">
+          ADZAN MAGHRIB
+        </div>
+        <div id="overlay-countdown-wrap" class="mt-6 hidden flex-col items-center">
+          <div class="text-sm xl:text-base uppercase tracking-[0.3em] text-emerald-300 font-bold mb-2">
+            Menuju Iqomah
+          </div>
+          <div id="overlay-countdown" class="text-6xl xl:text-8xl font-extrabold text-white tabular-nums tracking-widest drop-shadow-[0_0_24px_rgba(243,229,171,0.45)]">
+            10:00
+          </div>
+        </div>
+        <div id="overlay-imam-info" class="mt-5 text-lg xl:text-2xl text-gold-100/90 font-semibold"></div>
+      </div>
+
+      <!-- DOA SETELAH ADZAN -->
+      <div id="overlay-doa-box" class="rounded-3xl bg-royal-950/85 border border-gold-400/45 p-6 xl:p-7 text-center space-y-3">
+        <div class="text-xs uppercase tracking-[0.28em] text-gold-300 font-bold">Doa Setelah Adzan</div>
+        <div class="font-arabic text-3xl xl:text-5xl text-gold-100 leading-relaxed" dir="rtl">
+          اَللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيْلَةَ وَالْفَضِيْلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُوْدًا الَّذِيْ وَعَدْتَهُ
+        </div>
+        <div class="text-sm xl:text-base text-gold-200 font-semibold italic">
+          "Allahumma rabba hadzihid da'watit tammah, wash shalatil qa'imah, ati Muhammadanil wasilata wal fadhilah, wab'atshu maqamam mahmudanilladzi wa'adtahu."
+        </div>
+        <div class="text-xs xl:text-sm text-gold-100/80">
+          Artinya: Ya Allah, Tuhan yang memiliki panggilan yang sempurna ini dan sholat yang ditegakkan, berilah Nabi Muhammad wasilah dan keutamaan, serta bangkitkanlah beliau ke tempat yang terpuji yang telah Engkau janjikan.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PENGATURAN -->
   <div id="settings-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-royal-950 border border-gold-400/50 rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -319,16 +374,20 @@
           <h2 class="font-display text-xl font-bold gold-gradient-text">Pengaturan Digital Signage</h2>
           <p class="text-xs text-gold-200/75">Semua perubahan otomatis tersimpan di perangkat (localStorage).</p>
         </div>
-        <button onclick="closeSettings()" class="p-2 rounded-xl bg-royal-950 border border-gold-400/30 text-gold-200 hover:bg-red-700 hover:text-white transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="previewAlert('adzan')" class="px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Tes Adzan</button>
+          <button onclick="previewAlert('iqomah_now')" class="px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Tes Iqomah</button>
+          <button onclick="closeSettings()" class="p-2 rounded-xl bg-royal-950 border border-gold-400/30 text-gold-200 hover:bg-red-700 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div class="px-6 pt-3 bg-royal-950 border-b border-royal-800 flex gap-2 overflow-x-auto shrink-0">
         <button onclick="switchTab('t-umum')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-gold-400 text-royal-950" data-tab="t-umum">Identitas &amp; Umum</button>
-        <button onclick="switchTab('t-sholat')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-sholat">Sholat &amp; Imam</button>
+        <button onclick="switchTab('t-sholat')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-sholat">Sholat, Imam &amp; Iqomah</button>
         <button onclick="switchTab('t-rutin')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-rutin">Kajian Rutin</button>
         <button onclick="switchTab('t-tabligh')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-tabligh">Tabligh Akbar</button>
         <button onclick="switchTab('t-ramadhan')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-ramadhan">Mode Ramadhan</button>
@@ -346,10 +405,14 @@
               <input id="in-subtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white" />
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label class="block text-xs font-bold text-gold-300 mb-1">Durasi Auto-Slide (detik)</label>
               <input id="in-duration" type="number" min="4" max="60" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gold-300 mb-1">Durasi Layar Adzan (detik)</label>
+              <input id="in-adzan-sec" type="number" min="15" max="300" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white font-bold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-gold-300 mb-1">Waktu Imsak</label>
@@ -430,20 +493,21 @@
   </div>
 
   <script>
-    const KEY = 'dkm_baiturrahman_premium_v2';
+    const KEY = 'dkm_baiturrahman_premium_v5';
 
     const DEFAULT_STATE = {
       name: 'MASJID DKM BAITURRAHMAN',
       subtitle: 'Sukasari Indah • Pameungpeuk, Kab. Bandung',
       slideDuration: 10,
+      adzanDurationSec: 120,
       imsak: '04:10',
       syuruq: '05:42',
       prayers: [
-        { id: 'subuh', label: 'Subuh', time: '04:20', imam: 'Ust. H. Dadang M.', backup: 'Ust. Asep Saepudin' },
-        { id: 'dzuhur', label: 'Dzuhur', time: '11:55', imam: 'Ust. Rahmat Hidayat', backup: 'Bpk. H. Endang S.' },
-        { id: 'ashar', label: 'Ashar', time: '15:20', imam: 'Ust. Dedi Kurniawan', backup: 'Ust. M. Ridwan' },
-        { id: 'maghrib', label: 'Maghrib', time: '18:08', imam: 'Ust. M. Yusuf', backup: 'Ust. H. Dadang M.' },
-        { id: 'isya', label: 'Isya', time: '19:22', imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
+        { id: 'subuh', label: 'Subuh', time: '04:20', iqomahMin: 12, imam: 'Ust. H. Dadang M.', backup: 'Ust. Asep Saepudin' },
+        { id: 'dzuhur', label: 'Dzuhur', time: '11:55', iqomahMin: 10, imam: 'Ust. Rahmat Hidayat', backup: 'Bpk. H. Endang S.' },
+        { id: 'ashar', label: 'Ashar', time: '15:20', iqomahMin: 10, imam: 'Ust. Dedi Kurniawan', backup: 'Ust. M. Ridwan' },
+        { id: 'maghrib', label: 'Maghrib', time: '18:08', iqomahMin: 7, imam: 'Ust. M. Yusuf', backup: 'Ust. H. Dadang M.' },
+        { id: 'isya', label: 'Isya', time: '19:22', iqomahMin: 10, imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
       ],
       routines: [
         { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. H. Asep Saepudin', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
@@ -474,7 +538,9 @@
           return {
             ...DEFAULT_STATE,
             ...parsed,
-            prayers: Array.isArray(parsed.prayers) && parsed.prayers.length === 5 ? parsed.prayers : DEFAULT_STATE.prayers,
+            prayers: Array.isArray(parsed.prayers) && parsed.prayers.length === 5
+              ? parsed.prayers.map((p, idx) => ({ ...DEFAULT_STATE.prayers[idx], ...p }))
+              : DEFAULT_STATE.prayers,
             routines: Array.isArray(parsed.routines) && parsed.routines.length === 4 ? parsed.routines : DEFAULT_STATE.routines,
             tabligh: { ...DEFAULT_STATE.tabligh, ...(parsed.tabligh || {}) },
             ramadhan: { ...DEFAULT_STATE.ramadhan, ...(parsed.ramadhan || {}) },
@@ -488,6 +554,8 @@
     let activeSlideIdx = 0;
     let slideTimer = null;
     let slideElapsed = 0;
+    let triggeredPrayerKey = '';
+    let overlayState = null; // { mode: 'adzan'|'countdown'|'iqomah_now', prayer, endTs }
 
     function notify(msg) {
       const el = document.getElementById('toast');
@@ -538,7 +606,7 @@
           <div class="rounded-2xl bg-royal-950/75 border border-gold-400/30 p-4 flex flex-col justify-between text-center hover:border-gold-300/70 transition">
             <div class="pb-2 border-b border-gold-400/20">
               <div class="font-display text-lg xl:text-xl font-bold gold-gradient-text uppercase tracking-wider">${p.label}</div>
-              <div class="text-sm font-bold text-gold-200/80 tabular-nums">${p.time} WIB</div>
+              <div class="text-sm font-bold text-gold-200/80 tabular-nums">${p.time} WIB &bull; Iqomah ${p.iqomahMin || 10}m</div>
             </div>
             <div class="my-auto py-3">
               <div class="text-[10px] uppercase tracking-[0.2em] text-emerald-300/80 font-bold mb-1">Imam Utama</div>
@@ -609,6 +677,7 @@
     function startSlideLoop() {
       if (slideTimer) clearInterval(slideTimer);
       slideTimer = setInterval(() => {
+        if (overlayState) return;
         const durationMs = Math.max(4, Number(state.slideDuration) || 10) * 1000;
         slideElapsed += 100;
         const pct = Math.min(100, (slideElapsed / durationMs) * 100);
@@ -622,12 +691,121 @@
       }, 100);
     }
 
+    function startAdzanSequence(prayer, isPreview = false) {
+      const now = Date.now();
+      const adzanSec = isPreview ? 8 : Math.max(15, Number(state.adzanDurationSec) || 120);
+      const iqomahMin = isPreview ? 0.15 : Math.max(1, Number(prayer.iqomahMin) || 10);
+      overlayState = {
+        mode: 'adzan',
+        prayer,
+        adzanEndTs: now + adzanSec * 1000,
+        iqomahEndTs: now + (adzanSec + iqomahMin * 60) * 1000,
+        iqomahBannerEndTs: null,
+        isPreview
+      };
+      renderOverlay(now);
+    }
+
+    function previewAlert(type) {
+      const sample = state.prayers[3] || state.prayers[0];
+      closeSettings();
+      const now = Date.now();
+      if (type === 'iqomah_now') {
+        overlayState = {
+          mode: 'iqomah_now',
+          prayer: sample,
+          iqomahBannerEndTs: now + 15000,
+          isPreview: true
+        };
+        renderOverlay(now);
+      } else {
+        startAdzanSequence(sample, true);
+      }
+    }
+
+    function dismissOverlay() {
+      overlayState = null;
+      const ov = document.getElementById('prayer-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    function renderOverlay(nowMs) {
+      const ov = document.getElementById('prayer-overlay');
+      if (!overlayState) {
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+        return;
+      }
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+
+      const badge = document.getElementById('overlay-badge');
+      const sub = document.getElementById('overlay-subtitle');
+      const title = document.getElementById('overlay-main-title');
+      const cdWrap = document.getElementById('overlay-countdown-wrap');
+      const cdEl = document.getElementById('overlay-countdown');
+      const imamEl = document.getElementById('overlay-imam-info');
+      const doaBox = document.getElementById('overlay-doa-box');
+
+      sub.textContent = state.name;
+      imamEl.textContent = `Imam: ${overlayState.prayer.imam}  •  Pengganti: ${overlayState.prayer.backup}`;
+
+      if (overlayState.mode === 'adzan') {
+        const remSec = Math.max(0, Math.ceil((overlayState.adzanEndTs - nowMs) / 1000));
+        badge.textContent = `WAKTU ADZAN TIBA (${remSec}d)`;
+        title.textContent = `ADZAN ${overlayState.prayer.label.toUpperCase()}`;
+        cdWrap.classList.add('hidden');
+        cdWrap.classList.remove('flex');
+        doaBox.classList.remove('hidden');
+        if (nowMs >= overlayState.adzanEndTs) {
+          overlayState.mode = 'countdown';
+        }
+      } else if (overlayState.mode === 'countdown') {
+        const remSec = Math.max(0, Math.ceil((overlayState.iqomahEndTs - nowMs) / 1000));
+        const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+        const s = String(remSec % 60).padStart(2, '0');
+        badge.textContent = 'PERSIAPAN SHOLAT BERJAMAah'.toUpperCase();
+        title.textContent = `IQOMAH ${overlayState.prayer.label.toUpperCase()}`;
+        cdWrap.classList.remove('hidden');
+        cdWrap.classList.add('flex');
+        cdEl.textContent = `${m}:${s}`;
+        doaBox.classList.remove('hidden');
+        if (nowMs >= overlayState.iqomahEndTs) {
+          overlayState.mode = 'iqomah_now';
+          overlayState.iqomahBannerEndTs = nowMs + 25000;
+        }
+      } else if (overlayState.mode === 'iqomah_now') {
+        badge.textContent = 'WAKTU IQOMAH TIBA';
+        title.textContent = `IQOMAH ${overlayState.prayer.label.toUpperCase()}`;
+        cdWrap.classList.add('hidden');
+        cdWrap.classList.remove('flex');
+        imamEl.textContent = 'LURUSKAN & RAPATKAN SHAF SEBELUM SHOLAT DIMULAI';
+        doaBox.classList.add('hidden');
+        if (nowMs >= overlayState.iqomahBannerEndTs) {
+          dismissOverlay();
+        }
+      }
+    }
+
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('clock-time').textContent = `${hh}:${mm}:${ss}`;
+
+      const ymd = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const hm = `${hh}:${mm}`;
+      const matchedPrayer = state.prayers.find(p => p.time === hm);
+      const triggerKey = matchedPrayer ? `${ymd}-${matchedPrayer.id}` : '';
+      if (matchedPrayer && now.getSeconds() <= 2 && triggeredPrayerKey !== triggerKey) {
+        triggeredPrayerKey = triggerKey;
+        startAdzanSequence(matchedPrayer, false);
+      }
+      if (overlayState) {
+        renderOverlay(Date.now());
+      }
 
       document.getElementById('date-masehi').textContent = new Intl.DateTimeFormat('id-ID', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -702,21 +880,26 @@
       document.getElementById('in-name').value = state.name;
       document.getElementById('in-subtitle').value = state.subtitle;
       document.getElementById('in-duration').value = state.slideDuration;
+      document.getElementById('in-adzan-sec').value = state.adzanDurationSec || 120;
       document.getElementById('in-imsak').value = state.imsak;
       document.getElementById('in-syuruq').value = state.syuruq;
       document.getElementById('in-ticker').value = state.ticker;
 
       document.getElementById('t-sholat').innerHTML = state.prayers.map((p, i) => `
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-royal-900/70 p-3 rounded-2xl border border-gold-400/25">
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-royal-900/70 p-3 rounded-2xl border border-gold-400/25">
           <div>
             <label class="block text-xs font-bold text-gold-300 mb-1">${p.label} (Jam)</label>
             <input id="fp-time-${i}" type="time" value="${p.time}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gold-300 mb-1">Iqomah (mnt)</label>
+            <input id="fp-iqomah-${i}" type="number" min="1" max="45" value="${p.iqomahMin || 10}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white font-bold" />
           </div>
           <div class="md:col-span-2">
             <label class="block text-xs font-bold text-gold-200 mb-1">Imam Utama</label>
             <input id="fp-imam-${i}" type="text" value="${p.imam}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white" />
           </div>
-          <div>
+          <div class="md:col-span-2">
             <label class="block text-xs font-bold text-gold-200 mb-1">Imam Pengganti</label>
             <input id="fp-backup-${i}" type="text" value="${p.backup}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white" />
           </div>
@@ -762,12 +945,14 @@
       state.name = document.getElementById('in-name').value;
       state.subtitle = document.getElementById('in-subtitle').value;
       state.slideDuration = Math.max(4, Number(document.getElementById('in-duration').value) || 10);
+      state.adzanDurationSec = Math.max(15, Number(document.getElementById('in-adzan-sec').value) || 120);
       state.imsak = document.getElementById('in-imsak').value;
       state.syuruq = document.getElementById('in-syuruq').value;
       state.ticker = document.getElementById('in-ticker').value;
 
       state.prayers.forEach((p, i) => {
         p.time = document.getElementById(`fp-time-${i}`).value;
+        p.iqomahMin = Math.max(1, Number(document.getElementById(`fp-iqomah-${i}`).value) || 10);
         p.imam = document.getElementById(`fp-imam-${i}`).value;
         p.backup = document.getElementById(`fp-backup-${i}`).value;
       });
@@ -829,6 +1014,10 @@
       function reloadFromGitHub() {
         const modal = document.getElementById('settings-modal');
         if (modal && !modal.classList.contains('hidden')) {
+          setTimeout(reloadFromGitHub, 60 * 1000);
+          return;
+        }
+        if (overlayState) {
           setTimeout(reloadFromGitHub, 60 * 1000);
           return;
         }
