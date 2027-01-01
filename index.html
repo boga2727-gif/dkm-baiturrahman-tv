@@ -113,21 +113,14 @@
       pointer-events: auto;
     }
 
-    /* Scroll ke atas satu per satu untuk jadwal mingguan */
+    /* Jadwal mingguan tampil statis satu per satu (tanpa auto-scroll) */
     .routine-slot {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transform: translateY(110%);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+      display: none;
+      width: 100%;
+      height: 100%;
     }
     .routine-slot.is-current {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .routine-slot.is-exit {
-      opacity: 0;
-      transform: translateY(-110%);
+      display: flex;
     }
 
     .control-fade {
@@ -256,8 +249,8 @@
         </div>
 
         <!-- SLIDE 1: JADWAL MINGGUAN SCROLL KE ATAS SATU PER SATU -->
-        <div class="slide-item p-5" data-index="1">
-          <div class="w-full h-full relative overflow-hidden rounded-2xl" id="routine-scroll-stage"></div>
+        <div class="slide-item flex flex-col p-5" data-index="1">
+          <div class="w-full h-full min-h-[260px] relative overflow-hidden rounded-2xl" id="routine-scroll-stage"></div>
         </div>
 
         <!-- SLIDE 2: TABLIGH AKBAR BULAN INI (HIGHLIGHT FOTO + PROFIL USTADZ + LOKASI RW 07) -->
@@ -704,7 +697,7 @@
     function renderRoutineStage(prevIdx = null) {
       const stage = document.getElementById('routine-scroll-stage');
       if (!stage) return;
-      const list = state.routines;
+      const list = (Array.isArray(state.routines) && state.routines.length) ? state.routines : DEFAULT_STATE.routines;
       stage.innerHTML = list.map((r, i) => {
         let cls = 'routine-slot rounded-2xl bg-royal-950/80 border border-gold-400/35 p-7 flex flex-col justify-between relative overflow-hidden';
         if (i === routineIndex) cls += ' is-current';
