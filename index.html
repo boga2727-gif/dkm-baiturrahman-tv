@@ -113,6 +113,23 @@
       pointer-events: auto;
     }
 
+    /* Scroll ke atas satu per satu untuk jadwal mingguan */
+    .routine-slot {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(110%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+    .routine-slot.is-current {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .routine-slot.is-exit {
+      opacity: 0;
+      transform: translateY(-110%);
+    }
+
     .control-fade {
       opacity: 0.28;
       transition: opacity 0.35s ease, transform 0.2s ease;
@@ -175,6 +192,12 @@
     </div>
 
     <div class="flex-1 flex justify-end items-center gap-2.5 control-fade">
+      <button onclick="openIpmaForm()" title="Form Absensi IPMA" class="p-2.5 rounded-xl glass-luxe text-gold-200 hover:bg-gold-400 hover:text-royal-950 transition-all cursor-pointer flex items-center gap-1.5 px-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <span class="text-xs font-bold uppercase tracking-wider hidden xl:inline">Absen IPMA</span>
+      </button>
       <button onclick="toggleFullscreen()" title="Layar Penuh" class="p-2.5 rounded-xl glass-luxe text-gold-200 hover:bg-gold-400 hover:text-royal-950 transition-all cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M4 4l5 5m11-1V4h-4m4 0l-5 5M4 16v4h4m-4 0l5-5m11 5v-4h-4m4 0l-5-5"/>
@@ -237,8 +260,9 @@
           <div class="grid grid-cols-5 gap-4 h-full" id="imam-cards-grid"></div>
         </div>
 
-        <div class="slide-item flex flex-col justify-center p-5" data-index="1">
-          <div class="grid grid-cols-2 gap-4 h-full" id="routine-cards-grid"></div>
+        <!-- SLIDE 1: JADWAL MINGGUAN SCROLL KE ATAS SATU PER SATU -->
+        <div class="slide-item p-5" data-index="1">
+          <div class="w-full h-full relative overflow-hidden rounded-2xl" id="routine-scroll-stage"></div>
         </div>
 
         <div class="slide-item flex items-center justify-center p-5" data-index="2">
@@ -301,7 +325,7 @@
           </div>
         </div>
 
-        <!-- SLIDE KHUSUS MENJELANG ADZAN (MENGHENTIKAN SLIDESHOW LAIN) -->
+        <!-- SLIDE KHUSUS MENJELANG ADZAN -->
         <div class="slide-item flex items-center justify-center p-5" data-index="pre_adzan" id="slide-pre-adzan">
           <div class="w-full h-full rounded-2xl bg-gradient-to-br from-royal-800/90 via-royal-900/95 to-royal-950 border-2 border-gold-300/60 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
             <span class="px-5 py-1.5 rounded-full bg-gold-300 text-royal-950 font-extrabold text-xs xl:text-sm uppercase tracking-[0.25em] mb-4">
@@ -385,7 +409,7 @@
     </div>
   </div>
 
-  <!-- LAYAR HITAM SAAT IQOMAH TERCAPAI (SHOLAT BERJAMAAH) -->
+  <!-- LAYAR HITAM SAAT IQOMAH TERCAPAI -->
   <div id="blackout-screen" onclick="dismissBlackout()" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black cursor-pointer">
     <div id="iqomah-flash-banner" class="hidden text-center px-8">
       <div class="text-xs xl:text-sm uppercase tracking-[0.35em] text-gold-300 font-bold mb-2">
@@ -394,6 +418,55 @@
       <div id="iqomah-flash-title" class="font-display text-6xl xl:text-8xl font-extrabold gold-gradient-text tracking-wider">
         IQOMAH
       </div>
+    </div>
+  </div>
+
+  <!-- FORM RINGKAS ABSENSI IPMA BAITURRAHMAN (3 AKSES MASUK LAPANGAN) -->
+  <div id="ipma-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-royal-950 border border-gold-400/60 rounded-3xl w-full max-w-2xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-gold-400/30 pb-3">
+        <div>
+          <h2 class="font-display text-xl font-bold gold-gradient-text">Absensi Cepat IPMA Baiturrahman</h2>
+          <p class="text-xs text-gold-200/75">Dirancang ringkas untuk 3 akses masuk lapangan agar antrean tidak menumpuk.</p>
+        </div>
+        <button onclick="closeIpmaForm()" class="p-2 rounded-xl bg-royal-900 border border-gold-400/30 text-gold-200 hover:bg-red-700 hover:text-white transition">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2" id="ipma-gate-buttons">
+        <button type="button" onclick="selectIpmaGate('Gerbang Utara')" data-gate="Gerbang Utara" class="ipma-gate py-2.5 rounded-xl bg-gold-400 text-royal-950 font-extrabold text-xs">Gerbang Utara</button>
+        <button type="button" onclick="selectIpmaGate('Gerbang Timur')" data-gate="Gerbang Timur" class="ipma-gate py-2.5 rounded-xl bg-royal-900 text-gold-200 border border-gold-400/30 font-bold text-xs">Gerbang Timur</button>
+        <button type="button" onclick="selectIpmaGate('Gerbang Selatan')" data-gate="Gerbang Selatan" class="ipma-gate py-2.5 rounded-xl bg-royal-900 text-gold-200 border border-gold-400/30 font-bold text-xs">Gerbang Selatan</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gold-300 mb-1">Asal RW / Wilayah</label>
+          <select id="ipma-rw" class="w-full px-3 py-2.5 rounded-xl bg-royal-900 border border-gold-400/40 text-white font-semibold">
+            <option value="RW 01">RW 01</option>
+            <option value="RW 02">RW 02</option>
+            <option value="RW 03">RW 03</option>
+            <option value="RW 04">RW 04</option>
+            <option value="RW 05">RW 05</option>
+            <option value="RW 06">RW 06</option>
+            <option value="RW 07" selected>RW 07 (Sukasari Indah)</option>
+            <option value="RW 08">RW 08</option>
+            <option value="RW 09">RW 09</option>
+            <option value="RW 10">RW 10</option>
+            <option value="Luar Langonsari">Luar Desa Langonsari</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gold-300 mb-1">Jumlah Orang (1-Tap)</label>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="submitIpmaQuick(1)" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm cursor-pointer">+1</button>
+            <button type="button" onclick="submitIpmaQuick(2)" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm cursor-pointer">+2</button>
+            <button type="button" onclick="submitIpmaQuick(5)" class="py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-royal-950 font-extrabold text-sm cursor-pointer">+5</button>
+            <button type="button" onclick="submitIpmaQuick(10)" class="py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-royal-950 font-extrabold text-sm cursor-pointer">+10</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-royal-900/75 border border-gold-400/30 p-3.5 text-xs space-y-1.5" id="ipma-summary"></div>
     </div>
   </div>
 
@@ -408,11 +481,7 @@
         <div class="flex items-center gap-2">
           <button onclick="previewAlert('adzan')" class="px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Tes Adzan</button>
           <button onclick="previewAlert('iqomah_now')" class="px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-gold-400 hover:text-royal-950 transition cursor-pointer">Tes Iqomah</button>
-          <button onclick="closeSettings()" class="p-2 rounded-xl bg-royal-950 border border-gold-400/30 text-gold-200 hover:bg-red-700 hover:text-white transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+          <button onclick="closeSettings()" class="p-2 rounded-xl bg-royal-950 border border-gold-400/30 text-gold-200 hover:bg-red-700 hover:text-white transition">✕</button>
         </div>
       </div>
 
@@ -420,7 +489,7 @@
         <button onclick="switchTab('t-umum')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-gold-400 text-royal-950" data-tab="t-umum">Identitas &amp; Umum</button>
         <button onclick="switchTab('t-sholat')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-sholat">Sholat, Imam &amp; Iqomah</button>
         <button onclick="switchTab('t-rutin')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-rutin">Kajian Rutin</button>
-        <button onclick="switchTab('t-tabligh')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-tabligh">Tabligh Akbar</button>
+        <button onclick="switchTab('t-tabligh')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-tabligh">Tabligh &amp; Evaluasi IPMA</button>
         <button onclick="switchTab('t-ramadhan')" class="m-tab px-4 py-2 rounded-t-xl text-xs font-bold bg-royal-900 text-gold-200" data-tab="t-ramadhan">Mode Ramadhan</button>
       </div>
 
@@ -490,6 +559,20 @@
             <label class="block text-xs font-bold text-gold-300 mb-1">Judul / Tema Besar</label>
             <textarea id="in-tab-theme" rows="2" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white"></textarea>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-gold-300 mb-1">Catatan Bentrok Jadwal di Sekitar Desa Langonsari</label>
+            <input id="in-tab-clash" type="text" placeholder="Contoh: Bentrok Pengajian RW 04 / Acara Desa tetangga" class="w-full px-3 py-2 rounded-xl bg-royal-900 border border-gold-400/35 text-white" />
+          </div>
+          <div class="rounded-2xl bg-royal-900/80 border border-gold-400/30 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gold-200 text-xs uppercase">Rekap Evaluasi Kehadiran IPMA</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="openIpmaForm()" class="px-3 py-1 rounded-lg bg-gold-400 text-royal-950 font-bold text-xs cursor-pointer">+ Input Absen</button>
+                <button type="button" onclick="exportIpmaCsv()" class="px-3 py-1 rounded-lg bg-royal-950 border border-gold-400/40 text-gold-200 font-bold text-xs cursor-pointer">Export CSV</button>
+              </div>
+            </div>
+            <div id="ipma-eval-box" class="text-xs text-gold-100/90 space-y-1"></div>
+          </div>
         </div>
 
         <div id="t-ramadhan" class="m-panel hidden space-y-4">
@@ -532,7 +615,8 @@
   </div>
 
   <script>
-    const KEY = 'dkm_baiturrahman_premium_v6';
+    const KEY = 'dkm_baiturrahman_premium_v7';
+    const IPMA_KEY = 'dkm_ipma_tabligh_logs_v1';
 
     const DEFAULT_STATE = {
       name: 'MASJID DKM BAITURRAHMAN',
@@ -560,7 +644,8 @@
         date: 'Ahad, 17 Januari 2027',
         time: "Ba'da Isya (19.45 WIB)",
         ustadz: 'Ustadz H. Ahmad Fauzi, Lc.',
-        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur\'an"'
+        theme: '"Membangun Keluarga Harmonis dalam Naungan Al-Qur\'an"',
+        clashNote: 'Tidak ada bentrok jadwal tercatat di sekitar Desa Langonsari.'
       },
       ramadhan: {
         enabled: true,
@@ -591,12 +676,27 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    function loadIpmaLogs() {
+      try {
+        const raw = localStorage.getItem(IPMA_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveIpmaLogs(logs) {
+      try { localStorage.setItem(IPMA_KEY, JSON.stringify(logs)); } catch (e) {}
+    }
+
     let state = loadState();
+    let ipmaGate = 'Gerbang Utara';
     let activeSlideIdx = 0;
     let slideTimer = null;
     let slideElapsed = 0;
+    let routineIndex = 0;
+    let routineTimer = null;
     let triggeredAdzanKey = '';
-    let overlayState = null; // { mode: 'adzan'|'countdown', prayer, adzanEndTs, iqomahEndTs, isPreview }
+    let overlayState = null;
     let blackoutUntilTs = 0;
     let iqomahBannerUntilTs = 0;
     let preAdzanPrayer = null;
@@ -638,10 +738,52 @@
 
     const SLIDE_TITLES = [
       'Jadwal Imam & Pengganti Sholat 5 Waktu',
-      'Jadwal Kajian Rutin Mingguan',
+      'Jadwal Kajian Rutin Mingguan (Scroll Otomatis)',
       'Jadwal Tabligh Akbar Bulanan',
       'Jadwal Khusus Ramadhan • Tarawih & Khutbah'
     ];
+
+    function renderRoutineStage(prevIdx = null) {
+      const stage = document.getElementById('routine-scroll-stage');
+      if (!stage) return;
+      const list = state.routines;
+      stage.innerHTML = list.map((r, i) => {
+        let cls = 'routine-slot rounded-2xl bg-royal-950/80 border border-gold-400/35 p-7 flex flex-col justify-between relative overflow-hidden';
+        if (i === routineIndex) cls += ' is-current';
+        else if (prevIdx !== null && i === prevIdx) cls += ' is-exit';
+        return `
+          <div class="${cls}">
+            <div class="flex items-center justify-between">
+              <span class="px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/45 text-gold-200 text-xs xl:text-sm font-extrabold uppercase tracking-wider">${r.schedule}</span>
+              <span class="text-xs font-bold text-gold-300/80 uppercase tracking-widest">Jadwal ${i + 1} / ${list.length}</span>
+            </div>
+            <div class="my-auto py-3">
+              <h3 class="font-display text-3xl xl:text-5xl font-extrabold gold-gradient-text leading-tight">${r.title}</h3>
+              <p class="text-base xl:text-xl text-gold-100/85 mt-3 leading-relaxed">${r.note}</p>
+            </div>
+            <div class="pt-4 border-t border-gold-400/25 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-gold-400/20 border border-gold-400/45 flex items-center justify-center text-gold-200 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz</div>
+                <div class="text-lg xl:text-2xl font-extrabold text-white">${r.teacher}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startRoutineScrollLoop() {
+      if (routineTimer) clearInterval(routineTimer);
+      routineTimer = setInterval(() => {
+        if (activeSlideIdx !== 1 || overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) return;
+        const prev = routineIndex;
+        routineIndex = (routineIndex + 1) % state.routines.length;
+        renderRoutineStage(prev);
+      }, 3600);
+    }
 
     function renderAll() {
       try {
@@ -687,22 +829,8 @@
           </div>
         `).join('');
 
-        document.getElementById('routine-cards-grid').innerHTML = state.routines.map(r => `
-          <div class="rounded-2xl bg-royal-950/75 border border-gold-400/30 p-5 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-gold-400/5 rounded-bl-full"></div>
-            <div>
-              <span class="inline-block px-3 py-1 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-200 text-xs font-bold uppercase tracking-wider mb-2">${r.schedule}</span>
-              <h3 class="font-display text-xl xl:text-2xl font-bold text-white leading-snug">${r.title}</h3>
-              <p class="text-xs xl:text-sm text-gold-100/75 mt-1.5 leading-relaxed">${r.note}</p>
-            </div>
-            <div class="pt-3 mt-2 border-t border-gold-400/20 flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-gold-200 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-              </div>
-              <span class="text-sm xl:text-base font-bold text-gold-200 truncate">${r.teacher}</span>
-            </div>
-          </div>
-        `).join('');
+        routineIndex = 0;
+        renderRoutineStage(null);
 
         document.getElementById('tabligh-display-date').textContent = state.tabligh.date;
         document.getElementById('tabligh-display-time').textContent = state.tabligh.time;
@@ -739,6 +867,9 @@
       } else {
         document.getElementById('slide-header-title').textContent = SLIDE_TITLES[idx];
       }
+      if (idx === 1) {
+        renderRoutineStage(null);
+      }
       renderSlideDots();
     }
 
@@ -764,6 +895,91 @@
       }, 100);
     }
 
+    /* IPMA ABSENSI & EVALUASI */
+    function openIpmaForm() {
+      document.getElementById('ipma-modal').classList.remove('hidden');
+      document.getElementById('ipma-modal').classList.add('flex');
+      renderIpmaSummary();
+    }
+
+    function closeIpmaForm() {
+      document.getElementById('ipma-modal').classList.add('hidden');
+      document.getElementById('ipma-modal').classList.remove('flex');
+    }
+
+    function selectIpmaGate(gate) {
+      ipmaGate = gate;
+      document.querySelectorAll('.ipma-gate').forEach(b => {
+        b.className = b.dataset.gate === gate
+          ? 'ipma-gate py-2.5 rounded-xl bg-gold-400 text-royal-950 font-extrabold text-xs'
+          : 'ipma-gate py-2.5 rounded-xl bg-royal-900 text-gold-200 border border-gold-400/30 font-bold text-xs';
+      });
+    }
+
+    function submitIpmaQuick(count) {
+      const rw = document.getElementById('ipma-rw').value;
+      const logs = loadIpmaLogs();
+      logs.push({
+        ts: new Date().toISOString(),
+        gate: ipmaGate,
+        rw,
+        count: Number(count) || 1
+      });
+      saveIpmaLogs(logs);
+      renderIpmaSummary();
+      renderIpmaEvalBox();
+      notify(`+${count} jamaah (${ipmaGate} • ${rw})`);
+    }
+
+    function renderIpmaSummary() {
+      const logs = loadIpmaLogs();
+      const total = logs.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const byGate = {};
+      const byRw = {};
+      logs.forEach(x => {
+        byGate[x.gate] = (byGate[x.gate] || 0) + (Number(x.count) || 0);
+        byRw[x.rw] = (byRw[x.rw] || 0) + (Number(x.count) || 0);
+      });
+      const gateText = Object.entries(byGate).map(([k, v]) => `${k}: ${v}`).join(' • ') || 'Belum ada';
+      const rwText = Object.entries(byRw).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(', ') || 'Belum ada';
+      document.getElementById('ipma-summary').innerHTML = `
+        <div class="font-extrabold text-gold-200">Total Hadir: ${total} jamaah</div>
+        <div class="text-gold-100/80">Per Akses: ${gateText}</div>
+        <div class="text-gold-100/80">Top RW: ${rwText}</div>
+        <div class="text-amber-300/90">Catatan Bentrok: ${state.tabligh.clashNote || '-'}</div>
+      `;
+    }
+
+    function renderIpmaEvalBox() {
+      const box = document.getElementById('ipma-eval-box');
+      if (!box) return;
+      const logs = loadIpmaLogs();
+      const total = logs.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const byRw = {};
+      logs.forEach(x => { byRw[x.rw] = (byRw[x.rw] || 0) + (Number(x.count) || 0); });
+      const rwList = Object.entries(byRw).map(([k, v]) => `${k}: ${v}`).join(', ') || 'Belum ada data';
+      box.innerHTML = `
+        <div>Total Jamaah Tercatat: <b>${total}</b> (${logs.length} input gerbang)</div>
+        <div>Sebaran RW/Daerah: ${rwList}</div>
+        <div>Evaluasi Bentrok Langonsari: ${state.tabligh.clashNote || '-'}</div>
+      `;
+    }
+
+    function exportIpmaCsv() {
+      const logs = loadIpmaLogs();
+      const rows = [['Waktu', 'Akses Masuk', 'RW/Daerah', 'Jumlah', 'Catatan Bentrok']];
+      logs.forEach(x => rows.push([x.ts, x.gate, x.rw, x.count, state.tabligh.clashNote || '']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'evaluasi-tabligh-ipma-baiturrahman.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ADZAN, IQOMAH & BLACKOUT */
     function startAdzanSequence(prayer, isPreview = false) {
       preAdzanPrayer = null;
       preAdzanTargetTs = 0;
@@ -822,11 +1038,8 @@
       if (nowMs < blackoutUntilTs) {
         bo.classList.remove('hidden');
         bo.classList.add('flex');
-        if (nowMs < iqomahBannerUntilTs) {
-          banner.classList.remove('hidden');
-        } else {
-          banner.classList.add('hidden');
-        }
+        if (nowMs < iqomahBannerUntilTs) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
         const ov = document.getElementById('prayer-overlay');
         ov.classList.add('hidden');
         ov.classList.remove('flex');
@@ -865,9 +1078,7 @@
         cdWrap.classList.add('hidden');
         cdWrap.classList.remove('flex');
         doaBox.classList.remove('hidden');
-        if (nowMs >= overlayState.adzanEndTs) {
-          overlayState.mode = 'countdown';
-        }
+        if (nowMs >= overlayState.adzanEndTs) overlayState.mode = 'countdown';
       } else if (overlayState.mode === 'countdown') {
         const remSec = Math.max(0, Math.ceil((overlayState.iqomahEndTs - nowMs) / 1000));
         const m = String(Math.floor(remSec / 60)).padStart(2, '0');
@@ -897,7 +1108,6 @@
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const preSec = Math.max(1, Number(state.preAdzanMin) || 10) * 60;
 
-      // Cek jendela menjelang adzan (menghentikan slideshow lain)
       let upcomingPre = null;
       let upcomingTargetTs = 0;
       for (const p of state.prayers) {
@@ -934,9 +1144,7 @@
         startAdzanSequence(matchedPrayer, false);
       }
 
-      if (overlayState) {
-        renderOverlay(nowMs);
-      }
+      if (overlayState) renderOverlay(nowMs);
       renderBlackout(nowMs);
 
       document.getElementById('date-masehi').textContent = new Intl.DateTimeFormat('id-ID', {
@@ -997,11 +1205,8 @@
     }
 
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
 
     function openSettings() {
@@ -1052,6 +1257,8 @@
       document.getElementById('in-tab-time').value = state.tabligh.time;
       document.getElementById('in-tab-ustadz').value = state.tabligh.ustadz;
       document.getElementById('in-tab-theme').value = state.tabligh.theme;
+      document.getElementById('in-tab-clash').value = state.tabligh.clashNote || '';
+      renderIpmaEvalBox();
 
       document.getElementById('in-ram-enabled').checked = state.ramadhan.enabled;
       document.getElementById('in-ram-night').value = state.ramadhan.night;
@@ -1102,7 +1309,8 @@
         date: document.getElementById('in-tab-date').value,
         time: document.getElementById('in-tab-time').value,
         ustadz: document.getElementById('in-tab-ustadz').value,
-        theme: document.getElementById('in-tab-theme').value
+        theme: document.getElementById('in-tab-theme').value,
+        clashNote: document.getElementById('in-tab-clash').value
       };
 
       state.ramadhan = {
@@ -1137,6 +1345,7 @@
 
       renderAll();
       startSlideLoop();
+      startRoutineScrollLoop();
       setInterval(updateClock, 1000);
     });
   </script>
@@ -1148,7 +1357,8 @@
 
       function reloadFromGitHub() {
         const modal = document.getElementById('settings-modal');
-        if (modal && !modal.classList.contains('hidden')) {
+        const ipmaModal = document.getElementById('ipma-modal');
+        if ((modal && !modal.classList.contains('hidden')) || (ipmaModal && !ipmaModal.classList.contains('hidden'))) {
           setTimeout(reloadFromGitHub, 60 * 1000);
           return;
         }
