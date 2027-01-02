@@ -503,7 +503,7 @@
             <div id="t-jumat-pool" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
           </div>
           <div class="rounded-2xl bg-royal-900/70 border border-gold-400/30 p-3 text-xs text-gold-100/90">
-            Atur jadwal 12 bulan Tabligh Akbar lengkap dengan foto ustadz (URL atau path lokal seperti <code>assets/ustadz-01.jpg</code>) dan profil singkat. Slide bulan aktif dipilih otomatis sesuai bulan berjalan.
+            Atur jadwal 12 bulan Tabligh Akbar lengkap dengan upload foto ustadz langsung dari perangkat dan profil singkat. Slide bulan aktif dipilih otomatis sesuai bulan berjalan.
           </div>
           <div id="t-yearly-tabligh-list" class="space-y-3"></div>
         </div>
@@ -1202,7 +1202,15 @@
           <div class="font-extrabold text-gold-300 flex items-center">${t.month}</div>
           <input id="ft-date-${i}" type="text" value="${t.date}" placeholder="Tanggal" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
           <input id="ft-ustadz-${i}" type="text" value="${t.ustadz}" placeholder="Nama Ustadz" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white font-semibold" />
-          <input id="ft-photo-${i}" type="text" value="${t.photo}" placeholder="URL/Path Foto Ustadz" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-200" />
+          <div class="md:col-span-2 flex items-center gap-2 bg-royal-950 border border-gold-400/30 rounded-lg px-2 py-1">
+            <img id="ft-photo-preview-${i}" src="${t.photo || ''}" alt="Preview" class="w-9 h-9 rounded-md object-cover border border-gold-400/40 bg-royal-900 shrink-0 ${t.photo ? '' : 'hidden'}" />
+            <input id="ft-photo-${i}" type="hidden" value="${t.photo || ''}" />
+            <label class="flex-1 px-2.5 py-1.5 rounded-md bg-gold-400/20 border border-gold-400/40 text-gold-200 font-bold text-center cursor-pointer hover:bg-gold-400 hover:text-royal-950 transition truncate">
+              Upload Foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleTablighPhotoUpload(${i}, this)" />
+            </label>
+            <button type="button" onclick="clearTablighPhoto(${i})" class="px-2 py-1 rounded-md bg-red-950/80 border border-red-500/40 text-red-200 text-[10px] font-bold cursor-pointer hover:bg-red-700 hover:text-white transition">Hapus</button>
+          </div>
           <input id="ft-theme-${i}" type="text" value="${t.theme}" placeholder="Tema Tabligh Akbar" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
           <input id="ft-profile-${i}" type="text" value="${t.profile}" placeholder="Profil singkat Ustadz" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-100" />
           <input id="ft-eval-${i}" type="text" value="${t.evaluation || ''}" placeholder="Evaluasi Tabligh Akbar & Ustadz (tampil di TV)" class="md:col-span-4 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-100" />
@@ -1256,6 +1264,33 @@
         }
       };
       reader.readAsDataURL(file);
+    }
+
+    function handleTablighPhotoUpload(idx, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const inp = document.getElementById(`ft-photo-${idx}`);
+        const prev = document.getElementById(`ft-photo-preview-${idx}`);
+        if (inp) inp.value = dataUrl;
+        if (prev) {
+          prev.src = dataUrl;
+          prev.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTablighPhoto(idx) {
+      const inp = document.getElementById(`ft-photo-${idx}`);
+      const prev = document.getElementById(`ft-photo-preview-${idx}`);
+      if (inp) inp.value = '';
+      if (prev) {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
     }
 
     function saveSettings() {
