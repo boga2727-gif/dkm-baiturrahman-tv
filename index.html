@@ -1201,7 +1201,8 @@
         <div class="bg-royal-900/70 p-3.5 rounded-2xl border border-gold-400/25 grid grid-cols-1 md:grid-cols-6 gap-2.5 text-xs">
           <div class="font-extrabold text-gold-300 flex items-center">${t.month}</div>
           <input id="ft-date-${i}" type="text" value="${t.date}" placeholder="Tanggal" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
-          <input id="ft-ustadz-${i}" type="text" value="${t.ustadz}" placeholder="Nama Ustadz" class="md:col-span-2 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white font-semibold" />
+          <input id="ft-time-${i}" type="text" value="${t.time || "Ba'da Isya (19.45 WIB)"}" placeholder="Waktu Pelaksanaan" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-200 font-semibold" />
+          <input id="ft-ustadz-${i}" type="text" value="${t.ustadz}" placeholder="Nama Ustadz" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white font-semibold" />
           <div class="md:col-span-2 flex items-center gap-2 bg-royal-950 border border-gold-400/30 rounded-lg px-2 py-1">
             <img id="ft-photo-preview-${i}" src="${t.photo || ''}" alt="Preview" class="w-9 h-9 rounded-md object-cover border border-gold-400/40 bg-royal-900 shrink-0 ${t.photo ? '' : 'hidden'}" />
             <input id="ft-photo-${i}" type="hidden" value="${t.photo || ''}" />
@@ -1321,6 +1322,7 @@
 
       state.yearlyTabligh.forEach((t, i) => {
         t.date = document.getElementById(`ft-date-${i}`).value;
+        t.time = document.getElementById(`ft-time-${i}`).value;
         t.ustadz = document.getElementById(`ft-ustadz-${i}`).value;
         t.photo = document.getElementById(`ft-photo-${i}`).value;
         t.theme = document.getElementById(`ft-theme-${i}`).value;
