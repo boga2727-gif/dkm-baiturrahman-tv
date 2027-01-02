@@ -208,26 +208,6 @@
     </div>
   </header>
 
-  <!-- 2. BANNER COUNTDOWN -->
-  <section class="relative z-10 px-7 shrink-0">
-    <div class="glass-luxe rounded-2xl px-6 py-2.5 flex items-center justify-between gap-6 relative overflow-hidden">
-      <div class="flex items-center gap-3 shrink-0">
-        <span class="w-2.5 h-2.5 rounded-full bg-gold-300 shadow-[0_0_12px_#f3e5ab] animate-pulse"></span>
-        <span class="text-xs xl:text-sm uppercase tracking-[0.22em] text-gold-200 font-bold">Menuju Waktu Sholat</span>
-        <span class="font-display text-lg xl:text-xl font-extrabold gold-gradient-text tracking-wider" id="next-prayer-name">ISYA</span>
-      </div>
-
-      <div class="flex-1 h-2 bg-royal-950/90 rounded-full border border-gold-400/25 overflow-hidden hidden sm:block">
-        <div id="countdown-progress" class="h-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-100 rounded-full transition-all duration-1000" style="width: 10%;"></div>
-      </div>
-
-      <div class="flex items-baseline gap-2 shrink-0">
-        <span class="text-xs text-gold-200/80 uppercase font-semibold tracking-wider">Sisa Waktu</span>
-        <span class="text-2xl xl:text-3xl font-extrabold text-gold-100 tabular-nums tracking-wider" id="countdown-clock">--:--:--</span>
-      </div>
-    </div>
-  </section>
-
   <!-- 3. BARIS JADWAL SHOLAT -->
   <section class="relative z-10 px-7 pt-3 pb-2.5 shrink-0">
     <div class="grid grid-cols-6 gap-3" id="prayer-row"></div>
@@ -803,19 +783,19 @@
 
         const row = document.getElementById('prayer-row');
         let rowHTML = `
-          <div class="glass-luxe rounded-2xl p-3 flex flex-col justify-center items-center text-center">
-            <div class="text-[11px] uppercase tracking-widest text-gold-300 font-bold">Imsak</div>
-            <div class="text-xl xl:text-2xl font-extrabold text-white tabular-nums leading-tight">${state.imsak}</div>
-            <div class="w-10 h-[1px] bg-gold-400/35 my-1"></div>
-            <div class="text-[11px] uppercase tracking-widest text-gold-300 font-bold">Syuruq</div>
-            <div class="text-xl xl:text-2xl font-extrabold text-gold-200 tabular-nums leading-tight">${state.syuruq}</div>
+          <div class="glass-luxe rounded-2xl px-3 py-3.5 flex flex-col justify-center items-center text-center">
+            <div class="text-xs xl:text-sm uppercase tracking-widest text-gold-300 font-extrabold">Imsak</div>
+            <div class="text-2xl xl:text-3xl font-extrabold text-white tabular-nums leading-tight">${state.imsak}</div>
+            <div class="w-12 h-[1.5px] bg-gold-400/40 my-1.5"></div>
+            <div class="text-xs xl:text-sm uppercase tracking-widest text-gold-300 font-extrabold">Syuruq</div>
+            <div class="text-2xl xl:text-3xl font-extrabold text-gold-200 tabular-nums leading-tight">${state.syuruq}</div>
           </div>
         `;
         rowHTML += state.prayers.map(p => `
-          <div id="pcard-${p.id}" class="glass-luxe rounded-2xl px-4 py-3 flex flex-col justify-between items-center text-center transition-all duration-500">
-            <div class="text-xs xl:text-sm font-bold uppercase tracking-[0.2em] text-gold-200">${p.label}</div>
-            <div class="text-3xl xl:text-4xl font-extrabold text-white tabular-nums tracking-tight my-1">${p.time}</div>
-            <div class="text-[10px] font-bold uppercase tracking-widest text-gold-400/80 badge-status">WIB</div>
+          <div id="pcard-${p.id}" class="glass-luxe rounded-2xl px-4 py-3.5 flex flex-col justify-between items-center text-center transition-all duration-500">
+            <div class="text-sm xl:text-lg font-extrabold uppercase tracking-[0.18em] text-gold-200">${p.label}</div>
+            <div class="text-4xl xl:text-6xl font-extrabold text-white tabular-nums tracking-tight my-1 leading-none">${p.time}</div>
+            <div class="text-xs xl:text-sm font-extrabold uppercase tracking-widest text-gold-300/90 badge-status">WIB</div>
           </div>
         `).join('');
         row.innerHTML = rowHTML;
@@ -1119,16 +1099,22 @@
       });
 
       if (next) {
-        document.getElementById('next-prayer-name').textContent = next.label.toUpperCase();
-        const ch = String(Math.floor(minDiff / 3600)).padStart(2, '0');
-        const cm = String(Math.floor((minDiff % 3600) / 60)).padStart(2, '0');
-        const cs = String(minDiff % 60).padStart(2, '0');
-        document.getElementById('countdown-clock').textContent = `${ch}:${cm}:${cs}`;
-
-        let span = next.sec - prev.sec;
-        if (span <= 0) span += 86400;
-        const donePct = Math.max(2, Math.min(100, ((span - minDiff) / span) * 100));
-        document.getElementById('countdown-progress').style.width = donePct + '%';
+        const nextEl = document.getElementById('next-prayer-name');
+        const cdClockEl = document.getElementById('countdown-clock');
+        const cdProgEl = document.getElementById('countdown-progress');
+        if (nextEl) nextEl.textContent = next.label.toUpperCase();
+        if (cdClockEl) {
+          const ch = String(Math.floor(minDiff / 3600)).padStart(2, '0');
+          const cm = String(Math.floor((minDiff % 3600) / 60)).padStart(2, '0');
+          const cs = String(minDiff % 60).padStart(2, '0');
+          cdClockEl.textContent = `${ch}:${cm}:${cs}`;
+        }
+        if (cdProgEl) {
+          let span = next.sec - prev.sec;
+          if (span <= 0) span += 86400;
+          const donePct = Math.max(2, Math.min(100, ((span - minDiff) / span) * 100));
+          cdProgEl.style.width = donePct + '%';
+        }
       }
 
       state.prayers.forEach(p => {
@@ -1138,11 +1124,11 @@
         if (next && p.id === next.id) {
           card.classList.add('prayer-next-glow');
           status.textContent = 'BERIKUTNYA';
-          status.className = 'text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-gold-300 text-royal-950 badge-status';
+          status.className = 'text-xs xl:text-sm font-extrabold uppercase tracking-widest px-3 py-0.5 rounded-full bg-gold-300 text-royal-950 badge-status';
         } else {
           card.classList.remove('prayer-next-glow');
           status.textContent = 'WIB';
-          status.className = 'text-[10px] font-bold uppercase tracking-widest text-gold-400/80 badge-status';
+          status.className = 'text-xs xl:text-sm font-extrabold uppercase tracking-widest text-gold-300/90 badge-status';
         }
       });
     }
