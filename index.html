@@ -246,7 +246,7 @@
           <div class="w-full h-full rounded-2xl bg-gradient-to-br from-royal-800/80 via-royal-900/90 to-royal-950/95 border border-gold-400/40 p-6 flex gap-6 items-stretch relative overflow-hidden">
             <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gold-400/10 blur-3xl"></div>
             <div class="w-56 xl:w-64 shrink-0 rounded-2xl overflow-hidden border-2 border-gold-300/60 bg-royal-950 flex items-center justify-center relative shadow-2xl">
-              <img id="tabligh-display-photo" src="" alt="Foto Ustadz" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('tabligh-photo-fallback').classList.remove('hidden');" />
+              <img id="tabligh-display-photo" src="" alt="Foto Ustadz" class="w-full h-full object-cover hidden" onerror="if (!this.dataset.rawTried && this.src.indexOf('assets/') !== -1) { this.dataset.rawTried = '1'; const rel = this.getAttribute('src').replace(/^\/+/, ''); this.src = GITHUB_ASSETS_BASE + rel; } else { this.classList.add('hidden'); document.getElementById('tabligh-photo-fallback').classList.remove('hidden'); }" />
               <div id="tabligh-photo-fallback" class="flex flex-col items-center justify-center text-center p-4 text-gold-200/80">
                 <svg class="w-16 h-16 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -575,17 +575,17 @@
       ],
       yearlyTabligh: [
         { month: 'Januari', date: 'Ahad, 31 Jan 2027', time: '07.00 WIB', ustadz: 'Ust. Yayat Ruhiyat Arra...', photo: 'assets/ustadz-yayat-ra.jpg', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an", evaluation: 'Kehadiran jamaah padat & tertib, sesi tanya jawab berjalan interaktif.', infaq: 'Rp 3.450.000' },
-        { month: 'Februari', date: 'Ahad, 21 Feb 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: '', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Menyiapkan Hati Menyambut Bulan Suci Ramadhan' },
-        { month: 'Maret', date: 'Ahad, 14 Mar 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: '', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Meraih Kemuliaan Lailatul Qadar & Zakat Fitrah' },
-        { month: 'April', date: 'Ahad, 18 Apr 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Dadang M.', photo: '', profile: 'Da\'i Kondang Pameungpeuk • Pembina DKM', theme: 'Istiqomah Ibadah Pasca Ramadhan & Halal Bihalal' },
-        { month: 'Mei', date: 'Ahad, 16 Mei 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Yusuf Al-Hafidz', photo: '', profile: 'Hafidz 30 Juz • Pembina Rumah Tahfidz', theme: "Keutamaan Membaca & Menghafal Al-Qur'an di Rumah" },
-        { month: 'Juni', date: 'Ahad, 20 Jun 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Asep Saepudin', photo: '', profile: 'Pengajar Tajwid & Fiqih Ibadah Kab. Bandung', theme: 'Hikmah Qurban & Kepedulian Sosial Umat' },
-        { month: 'Juli', date: 'Ahad, 18 Jul 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Dedi Kurniawan', photo: '', profile: 'Motivator Dakwah & Pembina Remaja Masjid', theme: 'Hijrah Spiritual Menuju Tahun Baru Islam' },
-        { month: 'Agustus', date: 'Ahad, 15 Agu 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Ridwan, S.Pd.I', photo: '', profile: 'Pendidik Islam & Da\'i Desa Langonsari', theme: 'Mensyukuri Kemerdekaan dengan Iman & Karya' },
-        { month: 'September', date: 'Ahad, 19 Sep 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: '', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: 'Meneladani Akhlak Rasulullah SAW dalam Bertetangga' },
-        { month: 'Oktober', date: 'Ahad, 17 Okt 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: '', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Adab Bermuamalah & Menjaga Amanah di Era Digital' },
-        { month: 'November', date: 'Ahad, 21 Nov 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: '', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Peran Masjid sebagai Pusat Pendidikan & Persatuan RW 07' },
-        { month: 'Desember', date: 'Ahad, 19 Des 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Yusuf Al-Hafidz', photo: '', profile: 'Hafidz 30 Juz • Pembina Rumah Tahfidz', theme: 'Muhasabah Akhir Tahun & Menyongsong Tahun Baru' }
+        { month: 'Februari', date: 'Ahad, 21 Feb 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: 'assets/tabligh-02-februari.jpg', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Menyiapkan Hati Menyambut Bulan Suci Ramadhan' },
+        { month: 'Maret', date: 'Ahad, 14 Mar 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: 'assets/tabligh-03-maret.jpg', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Meraih Kemuliaan Lailatul Qadar & Zakat Fitrah' },
+        { month: 'April', date: 'Ahad, 18 Apr 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Dadang M.', photo: 'assets/tabligh-04-april.jpg', profile: 'Da\'i Kondang Pameungpeuk • Pembina DKM', theme: 'Istiqomah Ibadah Pasca Ramadhan & Halal Bihalal' },
+        { month: 'Mei', date: 'Ahad, 16 Mei 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Yusuf Al-Hafidz', photo: 'assets/tabligh-05-mei.jpg', profile: 'Hafidz 30 Juz • Pembina Rumah Tahfidz', theme: "Keutamaan Membaca & Menghafal Al-Qur'an di Rumah" },
+        { month: 'Juni', date: 'Ahad, 20 Jun 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Asep Saepudin', photo: 'assets/tabligh-06-juni.jpg', profile: 'Pengajar Tajwid & Fiqih Ibadah Kab. Bandung', theme: 'Hikmah Qurban & Kepedulian Sosial Umat' },
+        { month: 'Juli', date: 'Ahad, 18 Jul 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Dedi Kurniawan', photo: 'assets/tabligh-07-juli.jpg', profile: 'Motivator Dakwah & Pembina Remaja Masjid', theme: 'Hijrah Spiritual Menuju Tahun Baru Islam' },
+        { month: 'Agustus', date: 'Ahad, 15 Agu 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Ridwan, S.Pd.I', photo: 'assets/tabligh-08-agustus.jpg', profile: 'Pendidik Islam & Da\'i Desa Langonsari', theme: 'Mensyukuri Kemerdekaan dengan Iman & Karya' },
+        { month: 'September', date: 'Ahad, 19 Sep 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: 'assets/tabligh-09-september.jpg', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: 'Meneladani Akhlak Rasulullah SAW dalam Bertetangga' },
+        { month: 'Oktober', date: 'Ahad, 17 Okt 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: 'assets/tabligh-10-oktober.jpg', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Adab Bermuamalah & Menjaga Amanah di Era Digital' },
+        { month: 'November', date: 'Ahad, 21 Nov 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: 'assets/tabligh-11-november.jpg', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Peran Masjid sebagai Pusat Pendidikan & Persatuan RW 07' },
+        { month: 'Desember', date: 'Ahad, 19 Des 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. M. Yusuf Al-Hafidz', photo: 'assets/tabligh-12-desember.jpg', profile: 'Hafidz 30 Juz • Pembina Rumah Tahfidz', theme: 'Muhasabah Akhir Tahun & Menyongsong Tahun Baru' }
       ],
       jumatRotation: {
         activeIndex: 0,
@@ -604,6 +604,14 @@
       ticker: 'Luruskan dan rapatkan shaf sebelum sholat dimulai  ✦  Harap menonaktifkan atau meng-silent nada dering handphone selama berada di dalam masjid  ✦  Tabligh Akbar Bulanan bertempat di Lapangan Komplek Sukasari Indah RW 07 Desa Langonsari  ✦  Salurkan infaq & shadaqah terbaik Anda melalui Kotak Amal Masjid.'
     };
 
+    const GITHUB_ASSETS_BASE = 'https://raw.githubusercontent.com/boga2727-gif/dkm-baiturrahman-tv/main/';
+    function normalizeAssetsPhoto(photo, fallback = '') {
+      const val = String(photo || '').trim();
+      if (!val || val.startsWith('data:')) return fallback;
+      if (val.startsWith('http://') || val.startsWith('https://')) return val;
+      return val.replace(/^\/+/, '');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(KEY);
@@ -618,7 +626,7 @@
             routines: Array.isArray(parsed.routines) && parsed.routines.length >= 4 ? parsed.routines.map((r, idx) => ({ ...DEFAULT_STATE.routines[idx], ...r, photo: (r && r.photo && !String(r.photo).startsWith('data:')) ? r.photo : (DEFAULT_STATE.routines[idx]?.photo || '') })) : DEFAULT_STATE.routines,
             jumatRotation: { ...DEFAULT_STATE.jumatRotation, ...(parsed.jumatRotation || {}), pool: Array.isArray(parsed.jumatRotation?.pool) && parsed.jumatRotation.pool.length ? parsed.jumatRotation.pool : DEFAULT_STATE.jumatRotation.pool },
             yearlyTabligh: Array.isArray(parsed.yearlyTabligh) && parsed.yearlyTabligh.length === 12
-              ? parsed.yearlyTabligh.map((t, idx) => ({ ...DEFAULT_STATE.yearlyTabligh[idx], ...t, photo: (t && t.photo && !String(t.photo).startsWith('data:')) ? t.photo : DEFAULT_STATE.yearlyTabligh[idx].photo }))
+              ? parsed.yearlyTabligh.map((t, idx) => ({ ...DEFAULT_STATE.yearlyTabligh[idx], ...t, photo: normalizeAssetsPhoto(t && t.photo, DEFAULT_STATE.yearlyTabligh[idx].photo) }))
               : DEFAULT_STATE.yearlyTabligh,
             ramadhan: { ...DEFAULT_STATE.ramadhan, ...(parsed.ramadhan || {}) },
           };
@@ -1218,14 +1226,14 @@
           <input id="ft-date-${i}" type="text" value="${t.date}" placeholder="Tanggal" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
           <input id="ft-time-${i}" type="text" value="${t.time || "Ba'da Isya (19.45 WIB)"}" placeholder="Waktu Pelaksanaan" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-200 font-semibold" />
           <input id="ft-ustadz-${i}" type="text" value="${t.ustadz}" placeholder="Nama Ustadz" class="px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white font-semibold" />
-          <div class="md:col-span-2 flex items-center gap-2 bg-royal-950 border border-gold-400/30 rounded-lg px-2 py-1">
+          <div class="md:col-span-2 flex items-center gap-1.5 bg-royal-950 border border-gold-400/30 rounded-lg px-2 py-1">
             <img id="ft-photo-preview-${i}" src="${t.photo || ''}" alt="Preview" class="w-9 h-9 rounded-md object-cover border border-gold-400/40 bg-royal-900 shrink-0 ${t.photo ? '' : 'hidden'}" />
-            <input id="ft-photo-${i}" type="hidden" value="${t.photo || ''}" />
-            <label class="flex-1 px-2.5 py-1.5 rounded-md bg-gold-400/20 border border-gold-400/40 text-gold-200 font-bold text-center cursor-pointer hover:bg-gold-400 hover:text-royal-950 transition truncate">
-              Upload Foto
+            <input id="ft-photo-${i}" type="text" value="${t.photo || ''}" placeholder="assets/..." class="w-28 flex-1 px-2 py-1 rounded bg-royal-900 border border-gold-400/25 text-gold-100 text-[11px]" oninput="const p=document.getElementById('ft-photo-preview-${i}'); p.src=this.value; p.classList.toggle('hidden', !this.value);" />
+            <label class="px-2 py-1.5 rounded-md bg-gold-400/20 border border-gold-400/40 text-gold-200 font-bold text-center cursor-pointer hover:bg-gold-400 hover:text-royal-950 transition shrink-0">
+              Upload
               <input type="file" accept="image/*" class="hidden" onchange="handleTablighPhotoUpload(${i}, this)" />
             </label>
-            <button type="button" onclick="clearTablighPhoto(${i})" class="px-2 py-1 rounded-md bg-red-950/80 border border-red-500/40 text-red-200 text-[10px] font-bold cursor-pointer hover:bg-red-700 hover:text-white transition">Hapus</button>
+            <button type="button" onclick="clearTablighPhoto(${i})" class="px-2 py-1 rounded-md bg-red-950/80 border border-red-500/40 text-red-200 text-[10px] font-bold cursor-pointer hover:bg-red-700 hover:text-white transition shrink-0">Reset</button>
           </div>
           <input id="ft-theme-${i}" type="text" value="${t.theme}" placeholder="Tema Tabligh Akbar" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-white" />
           <input id="ft-profile-${i}" type="text" value="${t.profile}" placeholder="Profil singkat Ustadz" class="md:col-span-3 px-2.5 py-1.5 rounded-lg bg-royal-950 border border-gold-400/30 text-gold-100" />
@@ -1300,12 +1308,13 @@
     }
 
     function clearTablighPhoto(idx) {
+      const defPhoto = DEFAULT_STATE.yearlyTabligh[idx]?.photo || '';
       const inp = document.getElementById(`ft-photo-${idx}`);
       const prev = document.getElementById(`ft-photo-preview-${idx}`);
-      if (inp) inp.value = '';
+      if (inp) inp.value = defPhoto;
       if (prev) {
-        prev.src = '';
-        prev.classList.add('hidden');
+        prev.src = defPhoto;
+        prev.classList.toggle('hidden', !defPhoto);
       }
     }
 
