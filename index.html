@@ -567,11 +567,11 @@
         { id: 'isya', label: 'Isya', time: '19:22', iqomahMin: 10, muadzin: 'Ust. Rahmat Hidayat', imam: 'Ust. M. Yusuf', backup: 'Ust. Rahmat Hidayat' },
       ],
       routines: [
-        { title: 'Jumat Berkah', schedule: "Jumat • Ba'da Subuh", teacher: 'Tim DKM & IPMA RW 07', note: 'Pembagian paket sarapan & keberkahan untuk jamaah setiap Jumat.' },
-        { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. H. Asep Saepudin', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
-        { title: "Belajar Al-Qur'an", schedule: "Minggu • Ba'da Subuh", teacher: 'Ust. M. Ridwan, S.Pd.I', note: "Bimbingan baca Iqra & Tadarus Al-Qur'an." },
-        { title: 'Belajar Hadis', schedule: "Selasa • Ba'da Maghrib", teacher: 'Ust. Rahmat Hidayat, Lc.', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
-        { title: 'Pengajian Ibu-Ibu', schedule: "Kamis • Ba'da Ashar", teacher: 'Ustadzah Hj. Siti Maryam', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
+        { title: 'Jumat Berkah', schedule: "Jumat • Ba'da Subuh", teacher: 'Tim DKM & IPMA RW 07', photo: '', note: 'Pembagian paket sarapan & keberkahan untuk jamaah setiap Jumat.' },
+        { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. H. Asep Saepudin', photo: '', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
+        { title: "Belajar Al-Qur'an", schedule: "Minggu • Ba'da Subuh", teacher: 'Ust. M. Ridwan, S.Pd.I', photo: '', note: "Bimbingan baca Iqra & Tadarus Al-Qur'an." },
+        { title: 'Belajar Hadis', schedule: "Selasa • Ba'da Maghrib", teacher: 'Ust. Rahmat Hidayat, Lc.', photo: '', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
+        { title: 'Pengajian Ibu-Ibu', schedule: "Kamis • Ba'da Ashar", teacher: 'Ustadzah Hj. Siti Maryam', photo: '', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
       ],
       yearlyTabligh: [
         { month: 'Januari', date: 'Ahad, 17 Jan 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: '', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an", evaluation: 'Kehadiran jamaah padat & tertib, sesi tanya jawab berjalan interaktif.', infaq: 'Rp 3.450.000' },
@@ -690,6 +690,9 @@
         let cls = 'routine-slot rounded-2xl bg-royal-950/85 border border-gold-400/40 p-7 overflow-hidden';
         if (i === routineIndex) cls += ' is-current';
         else if (prevIdx !== null && i === prevIdx) cls += ' is-exit';
+        const photoHtml = r.photo
+          ? `<img src="${r.photo}" alt="${r.teacher}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center text-gold-200"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`
+          : `<div class="w-full h-full flex items-center justify-center text-gold-200"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`;
         return `
           <div class="${cls}">
             <div class="flex items-center justify-between">
@@ -700,15 +703,14 @@
               <h3 class="font-display text-3xl xl:text-5xl font-extrabold gold-gradient-text leading-tight">${r.title}</h3>
               <p class="text-base xl:text-xl text-gold-100/85 mt-3 leading-relaxed">${r.note}</p>
             </div>
-            <div class="pt-4 border-t border-gold-400/25 flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-gold-400/20 border border-gold-400/45 flex items-center justify-center text-gold-200 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <div class="pt-4 border-t border-gold-400/25 flex items-center gap-4">
+              <div class="w-16 h-16 xl:w-20 xl:h-20 rounded-2xl bg-gold-400/15 border-2 border-gold-300/55 overflow-hidden shrink-0 shadow-lg">
+                ${photoHtml}
               </div>
-              <div>
-                <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz</div>
-                <div class="text-lg xl:text-2xl font-extrabold text-white">${r.teacher}</div>
+              <div class="min-w-0">
+                <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz &amp; Ustadzah</div>
+                <div class="text-xl xl:text-3xl font-extrabold text-white truncate">${r.teacher}</div>
               </div>
-
             </div>
           </div>
         `;
@@ -1179,9 +1181,19 @@
 
       document.getElementById('t-rutin').innerHTML = state.routines.map((r, i) => `
         <div class="bg-royal-900/70 p-4 rounded-2xl border border-gold-400/25 space-y-2">
-          <div class="font-bold text-gold-300 text-xs uppercase">${r.schedule}</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-gold-300 text-xs uppercase">${r.schedule}</div>
+            <label class="px-2.5 py-1 rounded-lg bg-gold-400/20 border border-gold-400/40 text-gold-200 text-[11px] font-bold cursor-pointer hover:bg-gold-400 hover:text-royal-950 transition">
+              Pilih Foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleRoutinePhotoUpload(${i}, this)" />
+            </label>
+          </div>
           <input id="fr-title-${i}" type="text" value="${r.title}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white font-bold" />
-          <input id="fr-teacher-${i}" type="text" value="${r.teacher}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-gold-200 text-xs" placeholder="Nama Ustadz / Pengajar" />
+          <input id="fr-teacher-${i}" type="text" value="${r.teacher}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-gold-200 text-xs" placeholder="Nama Ustadz / Ustadzah" />
+          <div class="flex items-center gap-2">
+            <img id="fr-photo-preview-${i}" src="${r.photo || ''}" alt="Preview" class="w-10 h-10 rounded-lg object-cover border border-gold-400/40 bg-royal-950 shrink-0 ${r.photo ? '' : 'hidden'}" />
+            <input id="fr-photo-${i}" type="text" value="${r.photo || ''}" class="flex-1 px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-gold-100 text-xs" placeholder="URL / path foto (cth: assets/ustadzah.jpg)" oninput="document.getElementById('fr-photo-preview-${i}').src=this.value; document.getElementById('fr-photo-preview-${i}').classList.toggle('hidden', !this.value);" />
+          </div>
           <input id="fr-note-${i}" type="text" value="${r.note}" class="w-full px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/35 text-white text-xs" placeholder="Materi / Keterangan" />
         </div>
       `).join('');
@@ -1230,6 +1242,23 @@
       });
     }
 
+    function handleRoutinePhotoUpload(idx, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const inp = document.getElementById(`fr-photo-${idx}`);
+        const prev = document.getElementById(`fr-photo-preview-${idx}`);
+        if (inp) inp.value = dataUrl;
+        if (prev) {
+          prev.src = dataUrl;
+          prev.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function saveSettings() {
       state.name = document.getElementById('in-name').value;
       state.subtitle = document.getElementById('in-subtitle').value;
@@ -1252,6 +1281,7 @@
       state.routines.forEach((r, i) => {
         r.title = document.getElementById(`fr-title-${i}`).value;
         r.teacher = document.getElementById(`fr-teacher-${i}`).value;
+        r.photo = document.getElementById(`fr-photo-${i}`).value;
         r.note = document.getElementById(`fr-note-${i}`).value;
       });
 
