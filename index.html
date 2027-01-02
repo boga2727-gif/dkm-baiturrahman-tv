@@ -901,18 +901,19 @@
 
         if (activeSlideIdx === 1) {
           const total = (Array.isArray(state.routines) && state.routines.length) ? state.routines.length : DEFAULT_STATE.routines.length;
-          const stepMs = Math.max(2500, Math.round(durationMs / Math.max(1, total)));
-          const expectedRoutineIdx = Math.min(total - 1, Math.floor(slideElapsed / stepMs));
-          if (expectedRoutineIdx !== routineIndex) {
-            const prev = routineIndex;
-            routineIndex = expectedRoutineIdx;
-            renderRoutineStage(prev);
-          }
-          if (slideElapsed >= stepMs * total) {
-            routineCycleDone = true;
-          } else {
+          const stepMs = durationMs; // tiap jadwal rutin (1/5 s.d. 5/5) tampil sama persis dengan durasi slide (default 10 detik)
+          const expectedRoutineIdx = Math.floor(slideElapsed / stepMs);
+          if (expectedRoutineIdx < total) {
+            if (expectedRoutineIdx !== routineIndex) {
+              const prev = routineIndex;
+              routineIndex = expectedRoutineIdx;
+              renderRoutineStage(prev);
+            }
+            const itemPct = Math.min(100, ((slideElapsed % stepMs) / stepMs) * 100);
+            document.getElementById('slide-progress-bar').style.width = itemPct + '%';
             return;
           }
+          routineCycleDone = true;
         }
 
         if (slideElapsed >= durationMs || (activeSlideIdx === 1 && routineCycleDone)) {
