@@ -691,26 +691,25 @@
         if (i === routineIndex) cls += ' is-current';
         else if (prevIdx !== null && i === prevIdx) cls += ' is-exit';
         const photoHtml = r.photo
-          ? `<img src="${r.photo}" alt="${r.teacher}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center text-gold-200"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`
-          : `<div class="w-full h-full flex items-center justify-center text-gold-200"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>`;
+          ? `<img src="${r.photo}" alt="${r.teacher}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full flex-col items-center justify-center text-gold-200/80 p-4 text-center"><svg class="w-16 h-16 xl:w-20 xl:h-20 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-bold uppercase tracking-widest">Foto Ustadz / Ustadzah</span></div>`
+          : `<div class="w-full h-full flex flex-col items-center justify-center text-gold-200/80 p-4 text-center"><svg class="w-16 h-16 xl:w-20 xl:h-20 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-bold uppercase tracking-widest">Foto Ustadz / Ustadzah</span></div>`;
         return `
-          <div class="${cls}">
-            <div class="flex items-center justify-between">
-              <span class="px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/45 text-gold-200 text-xs xl:text-sm font-extrabold uppercase tracking-wider">${r.schedule}</span>
-              <span class="text-xs font-bold text-gold-300/80 uppercase tracking-widest">Jadwal ${i + 1} / ${list.length}</span>
-            </div>
-            <div class="my-auto py-3">
-              <h3 class="font-display text-3xl xl:text-5xl font-extrabold gold-gradient-text leading-tight">${r.title}</h3>
-              <p class="text-base xl:text-xl text-gold-100/85 mt-3 leading-relaxed">${r.note}</p>
-            </div>
-            <div class="pt-4 border-t border-gold-400/25 flex items-center gap-4">
-              <div class="w-16 h-16 xl:w-20 xl:h-20 rounded-2xl bg-gold-400/15 border-2 border-gold-300/55 overflow-hidden shrink-0 shadow-lg">
-                ${photoHtml}
+          <div class="${cls} !flex-row items-stretch gap-6">
+            <div class="flex-1 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between">
+                <span class="px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/45 text-gold-200 text-xs xl:text-sm font-extrabold uppercase tracking-wider">${r.schedule}</span>
               </div>
-              <div class="min-w-0">
+              <div class="my-auto py-3">
+                <h3 class="font-display text-3xl xl:text-5xl font-extrabold gold-gradient-text leading-tight">${r.title}</h3>
+                <p class="text-base xl:text-xl text-gold-100/85 mt-3 leading-relaxed">${r.note}</p>
+              </div>
+              <div class="pt-4 border-t border-gold-400/25">
                 <div class="text-[11px] uppercase tracking-widest text-gold-300/75 font-bold">Pengajar / Ustadz &amp; Ustadzah</div>
                 <div class="text-xl xl:text-3xl font-extrabold text-white truncate">${r.teacher}</div>
               </div>
+            </div>
+            <div class="w-56 xl:w-72 shrink-0 rounded-2xl bg-gold-400/15 border-2 border-gold-300/60 overflow-hidden shadow-2xl flex items-center justify-center">
+              ${photoHtml}
             </div>
           </div>
         `;
