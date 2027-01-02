@@ -568,13 +568,13 @@
       ],
       routines: [
         { title: 'Jumat Berkah', schedule: "Jumat • Ba'da Subuh", teacher: 'Tim DKM & IPMA RW 07', photo: '', note: 'Pembagian paket sarapan & keberkahan untuk jamaah setiap Jumat.' },
-        { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. H. Asep Saepudin', photo: '', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
+        { title: "Tahsin Al-Qur'an", schedule: "Sabtu • Ba'da Subuh", teacher: 'Ust. Yaya Sonjaya', photo: 'assets/ustadz-yaya-sonjaya.jpg', note: 'Perbaikan makhraj & tajwid bersama Bapak-bapak & Remaja.' },
         { title: "Belajar Al-Qur'an", schedule: "Minggu • Ba'da Subuh", teacher: 'Ust. M. Ridwan, S.Pd.I', photo: '', note: "Bimbingan baca Iqra & Tadarus Al-Qur'an." },
-        { title: 'Belajar Hadis', schedule: "Selasa • Ba'da Maghrib", teacher: 'Ust. Rahmat Hidayat, Lc.', photo: '', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
+        { title: 'Belajar Hadis', schedule: "Selasa • Ba'da Maghrib", teacher: 'Ust. Ade', photo: 'assets/ustadz-ade.jpg', note: 'Kajian kitab Riyadhus Shalihin & fiqih ibadah.' },
         { title: 'Pengajian Ibu-Ibu', schedule: "Kamis • Ba'da Ashar", teacher: 'Ustadzah Hj. Siti Maryam', photo: '', note: 'Majelis Taklim Muslimah DKM Baiturrahman.' },
       ],
       yearlyTabligh: [
-        { month: 'Januari', date: 'Ahad, 17 Jan 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Ahmad Fauzi, Lc.', photo: '', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an", evaluation: 'Kehadiran jamaah padat & tertib, sesi tanya jawab berjalan interaktif.', infaq: 'Rp 3.450.000' },
+        { month: 'Januari', date: 'Ahad, 31 Jan 2027', time: '07.00 WIB', ustadz: 'Ust. Yayat Ruhiyat Arra...', photo: 'assets/ustadz-yayat-ra.jpg', profile: 'Alumni Al-Azhar • Pengasuh Pesantren Langonsari', theme: "Membangun Keluarga Harmonis dalam Naungan Al-Qur'an", evaluation: 'Kehadiran jamaah padat & tertib, sesi tanya jawab berjalan interaktif.', infaq: 'Rp 3.450.000' },
         { month: 'Februari', date: 'Ahad, 21 Feb 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. Rahmat Hidayat, Lc.', photo: '', profile: 'Narasumber Fiqih & Hadis Bandung Selatan', theme: 'Menyiapkan Hati Menyambut Bulan Suci Ramadhan' },
         { month: 'Maret', date: 'Ahad, 14 Mar 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: "KH. Abdullah Syafi'i", photo: '', profile: 'Sesepuh Ulama & Pimpinan Majelis Taklim', theme: 'Meraih Kemuliaan Lailatul Qadar & Zakat Fitrah' },
         { month: 'April', date: 'Ahad, 18 Apr 2027', time: "Ba'da Isya (19.45 WIB)", ustadz: 'Ust. H. Dadang M.', photo: '', profile: 'Da\'i Kondang Pameungpeuk • Pembina DKM', theme: 'Istiqomah Ibadah Pasca Ramadhan & Halal Bihalal' },
@@ -615,10 +615,10 @@
             prayers: Array.isArray(parsed.prayers) && parsed.prayers.length === 5
               ? parsed.prayers.map((p, idx) => ({ ...DEFAULT_STATE.prayers[idx], ...p }))
               : DEFAULT_STATE.prayers,
-            routines: Array.isArray(parsed.routines) && parsed.routines.length >= 4 ? parsed.routines : DEFAULT_STATE.routines,
+            routines: Array.isArray(parsed.routines) && parsed.routines.length >= 4 ? parsed.routines.map((r, idx) => ({ ...DEFAULT_STATE.routines[idx], ...r, photo: (r && r.photo && !String(r.photo).startsWith('data:')) ? r.photo : (DEFAULT_STATE.routines[idx]?.photo || '') })) : DEFAULT_STATE.routines,
             jumatRotation: { ...DEFAULT_STATE.jumatRotation, ...(parsed.jumatRotation || {}), pool: Array.isArray(parsed.jumatRotation?.pool) && parsed.jumatRotation.pool.length ? parsed.jumatRotation.pool : DEFAULT_STATE.jumatRotation.pool },
             yearlyTabligh: Array.isArray(parsed.yearlyTabligh) && parsed.yearlyTabligh.length === 12
-              ? parsed.yearlyTabligh.map((t, idx) => ({ ...DEFAULT_STATE.yearlyTabligh[idx], ...t }))
+              ? parsed.yearlyTabligh.map((t, idx) => ({ ...DEFAULT_STATE.yearlyTabligh[idx], ...t, photo: (t && t.photo && !String(t.photo).startsWith('data:')) ? t.photo : DEFAULT_STATE.yearlyTabligh[idx].photo }))
               : DEFAULT_STATE.yearlyTabligh,
             ramadhan: { ...DEFAULT_STATE.ramadhan, ...(parsed.ramadhan || {}) },
           };
