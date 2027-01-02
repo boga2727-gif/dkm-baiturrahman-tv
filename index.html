@@ -1153,7 +1153,22 @@
       document.getElementById('in-syuruq').value = state.syuruq;
       document.getElementById('in-ticker').value = state.ticker;
 
-      document.getElementById('t-sholat').innerHTML = state.prayers.map((p, i) => `
+      const autoChecked = state.autoPrayerSync !== false;
+      document.getElementById('t-sholat').innerHTML = `
+        <div class="rounded-2xl bg-royal-900/90 border border-gold-400/40 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-gold-200 uppercase">Sinkronisasi Jam Sholat Otomatis (Langonsari, Pameungpeuk, Kab. Bandung)</div>
+            <div class="text-[11px] text-gold-100/80">Mengambil jadwal harian otomatis dari API (cache per hari) dengan fallback aman saat offline.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-royal-950 border border-gold-400/40 text-xs font-bold text-gold-100 cursor-pointer">
+              <input id="in-auto-prayer" type="checkbox" ${autoChecked ? 'checked' : ''} class="w-4 h-4 accent-amber-400" />
+              Auto Jadwal
+            </label>
+            <button type="button" onclick="forceSyncPrayerNow()" class="px-3 py-1.5 rounded-xl bg-gold-400 text-royal-950 text-xs font-extrabold cursor-pointer hover:brightness-110">Sync Sekarang</button>
+          </div>
+        </div>
+      ` + state.prayers.map((p, i) => `
         <div class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-royal-900/70 p-3 rounded-2xl border border-gold-400/25">
           <div>
             <label class="block text-xs font-bold text-gold-300 mb-1">${p.label} (Jam)</label>
@@ -1295,6 +1310,8 @@
     }
 
     function saveSettings() {
+      const autoInp = document.getElementById('in-auto-prayer');
+      if (autoInp) state.autoPrayerSync = autoInp.checked;
       state.name = document.getElementById('in-name').value;
       state.subtitle = document.getElementById('in-subtitle').value;
       state.slideDuration = Math.max(4, Number(document.getElementById('in-duration').value) || 10);
@@ -1366,7 +1383,79 @@
       notify('Data dikembalikan ke pengaturan default!');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    const PRAYER_GEO = {
+      lat: -7.06,
+      lng: 107.60,
+      method: 20
+    };
+    let lastPrayerSyncDate = '';
+
+    function applyPrayerTimings(t) {
+      if (!t) return;
+      if (t.imsak) state.imsak = t.imsak;
+      if (t.syuruq) state.syuruq = t.syuruq;
+      const map = {
+        subuh: t.subuh,
+        dzuhur: t.dzuhur,
+        ashar: t.ashar,
+        maghrib: t.maghrib,
+        isya: t.isya
+      };
+      state.prayers.forEach((p) => {
+        if (map[p.id]) p.time = map[p.id];
+      });
+    }
+
+    async function syncPrayerTimesAuto(force = false) {
+      if (state.autoPrayerSync === false) return;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const ymd = `${y}-${m}-${d}`;
+      const cacheKey = `dkm_prayer_auto_${ymd}`;
+
+      try {
+        if (!force) {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            applyPrayerTimings(JSON.parse(cached));
+            lastPrayerSyncDate = ymd;
+            return;
+          }
+        }
+        const url = `https://api.aladhan.com/v1/timings/${d}-${m}-${y}?latitude=${PRAYER_GEO.lat}&longitude=${PRAYER_GEO.lng}&method=${PRAYER_GEO.method}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const t = json?.data?.timings;
+        if (!t) return;
+        const clean = (v) => String(v || '').slice(0, 5);
+        const payload = {
+          imsak: clean(t.Imsak),
+          syuruq: clean(t.Sunrise),
+          subuh: clean(t.Fajr),
+          dzuhur: clean(t.Dhuhr),
+          ashar: clean(t.Asr),
+          maghrib: clean(t.Maghrib),
+          isya: clean(t.Isha)
+        };
+        localStorage.setItem(cacheKey, JSON.stringify(payload));
+        applyPrayerTimings(payload);
+        lastPrayerSyncDate = ymd;
+      } catch (e) {}
+    }
+
+    async function forceSyncPrayerNow() {
+      state.autoPrayerSync = true;
+      await syncPrayerTimesAuto(true);
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+      openSettings();
+      notify('Jam sholat disinkronkan otomatis!');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
         const url = new URL(window.location.href);
         if (url.searchParams.has('v')) {
@@ -1375,34 +1464,58 @@
         }
       } catch (e) {}
 
+      await syncPrayerTimesAuto(false);
       renderAll();
       startSlideLoop();
       startRoutineScrollLoop();
-      setInterval(updateClock, 1000);
+      setInterval(() => {
+        updateClock();
+        const now = new Date();
+        const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (ymd !== lastPrayerSyncDate && now.getHours() === 0 && now.getMinutes() === 0 && now.getSeconds() === 5) {
+          syncPrayerTimesAuto(false).then(() => renderAll());
+        }
+      }, 1000);
     });
   </script>
 
-  <!-- AUTO-REFRESH GITHUB PAGES (SETIAP 1 JAM) -->
+  <!-- AUTO-REFRESH CEPAT GITHUB PAGES (CEK UPDATE TIAP 60 DETIK) -->
   <script>
     (function () {
-      const INTERVAL_MS = 60 * 60 * 1000;
+      const CHECK_MS = 60 * 1000;
+      const SIG_KEY = 'dkm_tv_remote_sig';
+      let knownSig = '';
 
-      function reloadFromGitHub() {
+      async function checkRemoteUpdate() {
         const modal = document.getElementById('settings-modal');
-        if (modal && !modal.classList.contains('hidden')) {
-          setTimeout(reloadFromGitHub, 60 * 1000);
-          return;
-        }
-        if (overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) {
-          setTimeout(reloadFromGitHub, 60 * 1000);
-          return;
-        }
-        const url = new URL(window.location.href);
-        url.searchParams.set('v', Date.now().toString());
-        window.location.replace(url.toString());
+        if (modal && !modal.classList.contains('hidden')) return;
+        if (overlayState || blackoutUntilTs > Date.now() || preAdzanPrayer) return;
+
+        try {
+          const baseUrl = window.location.origin + window.location.pathname;
+          const res = await fetch(`${baseUrl}?ping=${Date.now()}`, {
+            method: 'HEAD',
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const sig = res.headers.get('etag') || res.headers.get('last-modified') || '';
+          if (!sig) return;
+
+          if (!knownSig) {
+            knownSig = sessionStorage.getItem(SIG_KEY) || sig;
+            sessionStorage.setItem(SIG_KEY, knownSig);
+          }
+          if (sig !== knownSig) {
+            sessionStorage.setItem(SIG_KEY, sig);
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', Date.now().toString());
+            window.location.replace(url.toString());
+          }
+        } catch (e) {}
       }
 
-      setTimeout(reloadFromGitHub, INTERVAL_MS);
+      setTimeout(checkRemoteUpdate, 10 * 1000);
+      setInterval(checkRemoteUpdate, CHECK_MS);
     })();
   </script>
 </body>
