@@ -611,6 +611,14 @@
       if (val.startsWith('http://') || val.startsWith('https://')) return val;
       return val.replace(/^\/+/, '');
     }
+    function appendAssetVersion(url) {
+      const v = String(url || '').trim();
+      if (!v || v.startsWith('data:')) return v;
+      if (v.startsWith('assets/') && !v.includes('?')) {
+        return v + '?v=' + new Date().toISOString().slice(0, 10);
+      }
+      return v;
+    }
 
     function loadState() {
       try {
@@ -699,7 +707,7 @@
         if (i === routineIndex) cls += ' is-current';
         else if (prevIdx !== null && i === prevIdx) cls += ' is-exit';
         const photoHtml = r.photo
-          ? `<img src="${r.photo}" alt="${r.teacher}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full flex-col items-center justify-center text-gold-200/80 p-4 text-center"><svg class="w-16 h-16 xl:w-20 xl:h-20 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-bold uppercase tracking-widest">Foto Ustadz / Ustadzah</span></div>`
+          ? `<img src="${appendAssetVersion(r.photo)}" alt="${r.teacher}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full flex-col items-center justify-center text-gold-200/80 p-4 text-center"><svg class="w-16 h-16 xl:w-20 xl:h-20 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-bold uppercase tracking-widest">Foto Ustadz / Ustadzah</span></div>`
           : `<div class="w-full h-full flex flex-col items-center justify-center text-gold-200/80 p-4 text-center"><svg class="w-16 h-16 xl:w-20 xl:h-20 mb-2 text-gold-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-bold uppercase tracking-widest">Foto Ustadz / Ustadzah</span></div>`;
         return `
           <div class="${cls} !flex-row items-stretch gap-6">
@@ -753,7 +761,7 @@
       const img = document.getElementById('tabligh-display-photo');
       const fb = document.getElementById('tabligh-photo-fallback');
       if (cur.photo) {
-        img.src = cur.photo;
+        img.src = appendAssetVersion(cur.photo);
         img.classList.remove('hidden');
         fb.classList.add('hidden');
       } else {
@@ -767,7 +775,7 @@
         return `
           <div class="rounded-xl p-2 flex items-center gap-2.5 border ${isCurrent ? 'bg-gold-400/20 border-gold-300 shadow-[0_0_16px_rgba(212,175,55,0.28)]' : 'bg-royal-950/75 border-gold-400/25'} overflow-hidden">
             <div class="w-11 h-11 rounded-lg overflow-hidden bg-royal-900 border border-gold-400/40 shrink-0 flex items-center justify-center text-gold-300 text-xs font-bold">
-              ${item.photo ? `<img src="${item.photo}" alt="${item.ustadz}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='${item.month.slice(0,3).toUpperCase()}'" />` : item.month.slice(0,3).toUpperCase()}
+              ${item.photo ? `<img src="${appendAssetVersion(item.photo)}" alt="${item.ustadz}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='${item.month.slice(0,3).toUpperCase()}'" />` : item.month.slice(0,3).toUpperCase()}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -962,6 +970,7 @@
       blackoutUntilTs = 0;
       iqomahBannerUntilTs = 0;
       renderBlackout(Date.now());
+      enterFullscreenSafe();
     }
 
     function renderBlackout(nowMs) {
@@ -976,9 +985,17 @@
         ov.classList.add('hidden');
         ov.classList.remove('flex');
       } else {
+        const wasVisible = !bo.classList.contains('hidden');
         bo.classList.add('hidden');
         bo.classList.remove('flex');
         banner.classList.add('hidden');
+        if (wasVisible) {
+          try {
+            if (localStorage.getItem(FS_PREF_KEY) !== '0') enterFullscreenSafe();
+          } catch (e) {
+            enterFullscreenSafe();
+          }
+        }
       }
     }
 
@@ -1142,9 +1159,22 @@
       });
     }
 
+    const FS_PREF_KEY = 'dkm_tv_fullscreen_pref';
+    function enterFullscreenSafe() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
     function toggleFullscreen() {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+      if (!document.fullscreenElement) {
+        try { localStorage.setItem(FS_PREF_KEY, '1'); } catch (e) {}
+        enterFullscreenSafe();
+      } else {
+        try { localStorage.setItem(FS_PREF_KEY, '0'); } catch (e) {}
+        document.exitFullscreen().catch(() => {});
+      }
     }
 
     function openSettings() {
