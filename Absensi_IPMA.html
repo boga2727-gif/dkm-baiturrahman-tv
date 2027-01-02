@@ -37,7 +37,8 @@
         </div>
         <div>
           <label class="block text-[11px] text-amber-300 font-bold mb-1">Kode Event</label>
-          <input id="event-id" type="text" value="TABLIGH-2027-01" class="w-full px-3 py-2.5 rounded-xl bg-[#063828] border border-amber-400/40 text-white text-sm font-semibold" />
+          <input id="event-id" type="text" value="TABLIGH-2027-01" readonly class="w-full px-3 py-2.5 rounded-xl bg-[#063828]/80 border border-amber-400/40 text-amber-200 text-sm font-semibold cursor-not-allowed" />
+          <div id="event-meta" class="text-[10px] text-amber-200/70 mt-1 truncate"></div>
         </div>
       </div>
 
@@ -77,18 +78,70 @@
         </button>
       </div>
     </div>
-
-    <div class="rounded-2xl bg-[#01120c]/90 border border-amber-400/30 p-4 space-y-2.5 text-xs">
-      
-      <input id="clash-note" type="text" placeholder="Contoh: Bentrok pengajian RW 04 / acara desa tetangga" class="w-full px-3 py-2 rounded-xl bg-[#063828] border border-amber-400/30 text-white" />
-      <div id="local-rekap" class="text-amber-100/90 pt-1">Total lokal: 0 jamaah</div>
-      <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1" id="recent-list"></div>
-      <button type="button" onclick="exportCsv()" class="w-full py-2.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-200 font-bold cursor-pointer">Export CSV Lokal</button>
-    </div>
   </div>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxY2K0W0tVVIOOLn9-TkIcJuFvPd-gs-Rd0mzPiLWi1EBrnu5uZaMsKfWvBffhoPoIE/exec';
+    const TV_STATE_KEY = 'dkm_baiturrahman_premium_v10';
+    const DEFAULT_YEARLY_EVENTS = [
+      { month: 'Januari', date: 'Ahad, 17 Jan 2027', ustadz: 'Ust. H. Ahmad Fauzi, Lc.' },
+      { month: 'Februari', date: 'Ahad, 21 Feb 2027', ustadz: 'Ust. Rahmat Hidayat, Lc.' },
+      { month: 'Maret', date: 'Ahad, 14 Mar 2027', ustadz: "KH. Abdullah Syafi'i" },
+      { month: 'April', date: 'Ahad, 18 Apr 2027', ustadz: 'Ust. H. Dadang M.' },
+      { month: 'Mei', date: 'Ahad, 16 Mei 2027', ustadz: 'Ust. M. Yusuf Al-Hafidz' },
+      { month: 'Juni', date: 'Ahad, 20 Jun 2027', ustadz: 'Ust. H. Asep Saepudin' },
+      { month: 'Juli', date: 'Ahad, 18 Jul 2027', ustadz: 'Ust. Dedi Kurniawan' },
+      { month: 'Agustus', date: 'Ahad, 15 Agu 2027', ustadz: 'Ust. M. Ridwan, S.Pd.I' },
+      { month: 'September', date: 'Ahad, 19 Sep 2027', ustadz: 'Ust. H. Ahmad Fauzi, Lc.' },
+      { month: 'Oktober', date: 'Ahad, 17 Okt 2027', ustadz: 'Ust. Rahmat Hidayat, Lc.' },
+      { month: 'November', date: 'Ahad, 21 Nov 2027', ustadz: "KH. Abdullah Syafi'i" },
+      { month: 'Desember', date: 'Ahad, 19 Des 2027', ustadz: 'Ust. M. Yusuf Al-Hafidz' }
+    ];
+
+    function getActiveEventInfo() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const overrideCode = (params.get('event') || '').trim();
+        if (overrideCode) {
+          return { code: overrideCode, label: 'Override URL' };
+        }
+      } catch (e) {}
+
+      const now = new Date();
+      const mIdx = now.getMonth();
+      let year = now.getFullYear();
+      let item = DEFAULT_YEARLY_EVENTS[mIdx];
+
+      try {
+        const raw = localStorage.getItem(TV_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.yearlyTabligh) && parsed.yearlyTabligh[mIdx]) {
+            item = parsed.yearlyTabligh[mIdx];
+            const yrMatch = String(item.date || '').match(/\b(20\d{2})\b/);
+            if (yrMatch) year = Number(yrMatch[1]);
+          }
+        }
+      } catch (e) {}
+
+      const mm = String(mIdx + 1).padStart(2, '0');
+      const code = `TABLIGH-${year}-${mm}`;
+      const label = `${item.month} ${year} • ${item.date || ''}`;
+      return { code, label };
+    }
+
+    function applyAutoEventCode() {
+      const info = getActiveEventInfo();
+      const input = document.getElementById('event-id');
+      if (input) {
+        input.value = info.code;
+        input.readOnly = true;
+        input.title = `Otomatis dari jadwal TV: ${info.label}`;
+      }
+      const meta = document.getElementById('event-meta');
+      if (meta) meta.textContent = `Otomatis dari jadwal TV: ${info.label}`;
+    }
+
     const QUEUE_KEY = 'ipma_queue_v2';
     const LOG_KEY = 'ipma_local_logs_v2';
     let currentGate = 'Gerbang Utara';
@@ -105,31 +158,10 @@
     function readJson(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
     function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-    function renderRekap() {
-      const logs = readJson(LOG_KEY);
+    function updatePendingCount() {
       const q = readJson(QUEUE_KEY);
-      const total = logs.reduce((s, x) => s + (Number(x.count) || 0), 0);
-      const namedCount = logs.filter(x => x.name && x.name !== 'Rombongan').length;
-      const byGate = {};
-      const byRw = {};
-      logs.forEach(x => {
-        byGate[x.gate] = (byGate[x.gate] || 0) + (Number(x.count) || 0);
-        byRw[x.rw] = (byRw[x.rw] || 0) + (Number(x.count) || 0);
-      });
-      document.getElementById('pending-count').textContent = q.length;
-      document.getElementById('local-rekap').innerHTML = `
-        <div><b>Total Lokal:</b> ${total} jamaah (Bernama: ${namedCount})</div>
-        <div><b>Gerbang:</b> ${Object.entries(byGate).map(([k,v]) => `${k}: ${v}`).join(' • ') || '-'}</div>
-        <div><b>RW Terbanyak:</b> ${Object.entries(byRw).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v]) => `${k} (${v})`).join(', ') || '-'}</div>
-      `;
-
-      const recent = logs.slice(-8).reverse();
-      document.getElementById('recent-list').innerHTML = recent.map(r => `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#063828]/70 border border-amber-400/20">
-          <span class="font-bold text-amber-100 truncate">${r.name} <span class="text-amber-300/80 font-normal">(${r.rw})</span></span>
-          <span class="text-[11px] text-amber-200/80 shrink-0 ml-2">${r.gate.replace('Gerbang ', '')} • +${r.count}</span>
-        </div>
-      `).join('');
+      const pendingEl = document.getElementById('pending-count');
+      if (pendingEl) pendingEl.textContent = q.length;
     }
 
     async function recordAttendance({ name, count }) {
@@ -148,7 +180,7 @@
       const q = readJson(QUEUE_KEY);
       q.push(entry);
       writeJson(QUEUE_KEY, q);
-      renderRekap();
+      updatePendingCount();
       document.getElementById('status-text').textContent = `Tercatat: ${entry.name} (${currentGate})`;
       await flushQueue();
     }
@@ -178,29 +210,22 @@
           body: JSON.stringify({ rows: q })
         });
         writeJson(QUEUE_KEY, []);
-        renderRekap();
+        updatePendingCount();
         document.getElementById('status-text').textContent = 'Tersinkron ke Google Sheets';
       } catch (e) {
         document.getElementById('status-text').textContent = 'Offline — tersimpan di antrean';
       }
     }
 
-    function exportCsv() {
-      const logs = readJson(LOG_KEY);
-      const rows = [['Timestamp', 'Event_ID', 'Gate', 'RW', 'Nama_Jamaah', 'Count']];
-      logs.forEach(r => rows.push([r.timestamp, r.eventId, r.gate, r.rw, r.name || 'Rombongan', r.count]));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Absensi_IPMA_Bernama.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
     window.addEventListener('online', flushQueue);
-    renderRekap();
+    window.addEventListener('storage', (e) => {
+      if (e.key === TV_STATE_KEY) applyAutoEventCode();
+    });
+    applyAutoEventCode();
+    updatePendingCount();
   </script>
 </body>
 </html>
+```[cite: 29]
+
+Setelah disimpan di GitHub Pages, cukup muat ulang halaman dengan `Ctrl + F5`.
